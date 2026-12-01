@@ -315,6 +315,7 @@ Bu ayarlar kullanıcının panelden yaptığı seçimlerdir; aynen uygula:
 Yalnızca geçerli bir JSON nesnesi döndür. JSON dışında açıklama, selamlama ya da kod bloğu işareti yazma. Bilgi yoksa alanı boş bırak (`""` ya da `[]`); boş alanı uydurmayla doldurma.
 
 {
+  "girdi_turu": "site_haberi | ses_kaydi | notlar | son_dakika | trend | taslak",
   "mahrec": "Haberin kaynak satırı: kurum adı / ajans adı / yayın adı / Haber Merkezi",
   "headline": "Ana başlık",
   "headline_alternatives": ["farklı açıdan alternatif başlık", "..."],

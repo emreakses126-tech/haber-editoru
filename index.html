@@ -72,14 +72,7 @@ details{font-size:13px;color:var(--soluk);margin-top:8px}.kucuk{font-size:13px;c
 <div class="sayfa aktif" id="s-yaz"><main>
 <section class="kart">
   <h2>Girdi</h2>
-  <div class="modlar">
-    <label><input type="radio" name="mod" value="ozgunlestir" checked><span>Özgünleştir</span></label>
-    <label><input type="radio" name="mod" value="son_dakika"><span>Son dakika</span></label>
-    <label><input type="radio" name="mod" value="konudan_haber"><span>Notlardan haber</span></label>
-    <label><input type="radio" name="mod" value="ses_metni"><span>Ses kaydından haber</span></label>
-    <label><input type="radio" name="mod" value="trend"><span>Trend konu</span></label>
-    <label><input type="radio" name="mod" value="editorluk"><span>Taslağı düzelt</span></label>
-  </div>
+  <p class="kucuk" style="margin:0 0 10px">Ne yapıştırırsan yapıştır: site ya da ajans haberi, ses kaydı dökümü, notlar, son dakika bilgisi, trend konu veya kendi taslağın. Türünü yapay zekâ kendisi anlar ve ona uygun kuralları uygular.</p>
   <textarea id="kaynak" placeholder="Kaynak haberi, ajans metnini, resmi açıklamayı veya notlarını buraya yapıştır…"></textarea>
   <input type="text" id="ekNot" placeholder="Ek not (isteğe bağlı) — örn. ilçe adını başlığa koy, kısa tut" style="margin-top:8px">
   <div class="ayarlar">
@@ -146,6 +139,7 @@ const SAGLAYICILAR={
   openrouter:{ad:"OpenRouter",link:"https://openrouter.ai/keys",url:"https://openrouter.ai/api/v1/chat/completions"},
 };
 const MODLAR={
+  otomatik:"GİRDİNİN TÜRÜNÜ KENDİN BELİRLE ve girdi_turu alanına yaz, sonra o türün kuralını uygula. site_haberi: başka bir siteden, ajanstan ya da kurum açıklamasından gelen hazır haber; olguları koru, haberi önem sırasına göre baştan kur, kaynağın cümle yapısını ve paragraf sırasını kopyalama. ses_kaydi: konuşma ya da röportaj dökümü; konuşmacıyı belirle, dolguları at, en önemli sözü başa al ve kime ait olduğunu yaz. notlar: dağınık notlar ya da madde madde bilgiler; notlarda olmayan olgu ekleme, eksikleri missing_information alanına yaz. son_dakika: kısa ve yeni gelişen olay bilgisi; kısa tut (başlık, spot, 2-4 kısa paragraf), yalnızca teyitli bilgi, neden uydurma. trend: yalnızca bir arama terimi ya da gündem başlığı; doğrulanmış bilgi yoksa headline ve body boş kalsın, editor_notes alanına doğrulanacak konu notu yaz. taslak: zaten yazılmış bir haber taslağı; olguları değiştirmeden dilini, akışını, başlığını ve spotunu düzelt, önemli değişiklikleri editor_notes alanına yaz.",
   ozgunlestir:"KAYNAK METNİ ÖZGÜNLEŞTİR. Olguları koru, haberi önem sırasına göre baştan kur. Kaynağın cümle yapısını ve paragraf sırasını kopyalama.",
   son_dakika:"SON DAKİKA HABERİ YAZ. Kısa tut: başlık, spot ve 2-4 kısa paragraf. Yalnızca teyitli ilk bilgiler. Belirsizliği açıkça yaz, neden uydurma.",
   konudan_haber:"VERİLEN KONU VE NOTLARDAN HABER TASLAĞI YAZ. Notlarda olmayan hiçbir olguyu ekleme. Haber için gereken ama verilmeyen bilgileri missing_information alanına yaz.",
@@ -161,6 +155,7 @@ const TUR={hiz_siniri:"Hız sınırı (kısa bekleme)",kota_bitti:"Kota doldu",k
 const VARSAYILAN_AYAR={yuzde_kelimeyle:true,baslik_buyuk_harf:false,seo_alanlari:true,sosyal_medya_metni:true,emoji:false,alternatif_baslik_sayisi:2,
   zayif_modelde_ekstra_uyari:true,editor_turu:true,bik_aktarim_siniri:30,muhabir_adi:"",max_cikti_token:6000,zaman_asimi_sn:180,
   bekleme:{hiz_siniri_dk:2,kota_bitti_sa:6,kredi_bitti_sa:12,anahtar_hatali_sa:24,model_yok_gun:7,sunucu_dk:1,erisim_yok_sa:24}};
+const TURLER={site_haberi:"site/ajans haberi",ses_kaydi:"ses kaydı",notlar:"notlar",son_dakika:"son dakika",trend:"trend konu",taslak:"taslak"};
 const SEVIYE={ust:"Üst",orta:"Orta",zayif:"Zayıf"};
 
 /* ======================= depolama ======================= */
@@ -273,7 +268,7 @@ function editorMesaji(kaynak,taslak){
 }
 
 /* ======================= çıktı işleme ======================= */
-const BOS={mahrec:"",headline:"",headline_alternatives:[],spot:"",body:"",seo_title:"",meta_description:"",slug:"",keywords:[],social_copy:"",sources:[],verified_facts:[],unverified_claims:[],missing_information:[],editor_notes:[]};
+const BOS={girdi_turu:"",mahrec:"",headline:"",headline_alternatives:[],spot:"",body:"",seo_title:"",meta_description:"",slug:"",keywords:[],social_copy:"",sources:[],verified_facts:[],unverified_claims:[],missing_information:[],editor_notes:[]};
 function jsonAyikla(metin){
   let t=String(metin).trim().replace(/^```(?:json)?\s*|\s*```$/g,""),v;
   try{v=JSON.parse(t)}catch(e){const b=t.indexOf("{"),s=t.lastIndexOf("}");if(b<0||s<=b)throw new SHata("bozuk_cikti","Model geçerli JSON döndürmedi");
@@ -282,11 +277,11 @@ function jsonAyikla(metin){
   const h=JSON.parse(JSON.stringify(BOS));for(const k in v)if(k in h)h[k]=v[k];
   for(const k of["headline_alternatives","keywords","verified_facts","unverified_claims","missing_information","editor_notes","sources"]){
     if(typeof h[k]==="string")h[k]=h[k].trim()?[h[k]]:[];else if(!Array.isArray(h[k]))h[k]=[];}
-  for(const k of["mahrec","headline","spot","body","seo_title","meta_description","slug","social_copy"])if(typeof h[k]!=="string")h[k]=h[k]==null?"":String(h[k]);
+  for(const k of["girdi_turu","mahrec","headline","spot","body","seo_title","meta_description","slug","social_copy"])if(typeof h[k]!=="string")h[k]=h[k]==null?"":String(h[k]);
   return h;
 }
 function kaliteKontrol(h,mod){
-  if(mod==="trend"&&!h.body&&h.editor_notes.length)return;
+  if((mod==="trend"||h.girdi_turu==="trend")&&!h.body&&h.editor_notes.length)return;
   if(!h.headline.trim()&&!h.editor_notes.length)throw new SHata("eksik_cikti","Başlık ve editör notu boş");
   if(h.headline&&h.body.trim().length<80&&!h.editor_notes.length&&!h.missing_information.length)throw new SHata("eksik_cikti","Haber metni çok kısa / boş");
 }
@@ -342,7 +337,7 @@ async function haberYaz(kaynak,mod,ekNot,ilerleme){
     try{h=jsonAyikla(await modelCagir(m,anahtar,sistem,kul,a));kaliteKontrol(h,mod);}
     catch(x){if(x instanceof SHata){engelKoy(x,m);den.push({model:m.model,saglayici:m.saglayici,sonuc:"başarısız",neden:TUR[x.tur]||x.tur,detay:String(x.mesaj).slice(0,200),sure:((Date.now()-t1)/1000).toFixed(1)});}
       else den.push({model:m.model,saglayici:m.saglayici,sonuc:"başarısız",neden:"Beklenmeyen hata",detay:String(x).slice(0,200)});continue;}
-    if(a.editor_turu&&mod!=="trend"){ilerleme(`${SAGLAYICILAR[m.saglayici].ad} · ${m.model} editör turu…`);
+    if(a.editor_turu&&mod!=="trend"&&h.girdi_turu!=="trend"){ilerleme(`${SAGLAYICILAR[m.saglayici].ad} · ${m.model} editör turu…`);
       try{const h2=jsonAyikla(await modelCagir(m,anahtar,sistem,editorMesaji(kaynak,h),a));kaliteKontrol(h2,mod);if(!h2.mahrec&&h.mahrec)h2.mahrec=h.mahrec;h2.editor_turu=true;h=h2;}
       catch(x){if(x instanceof SHata)engelKoy(x,m);h.editor_notes.push("[EDİTÖR TURU] Yapılamadı ("+(TUR[x.tur]||"hata")+"); bu ilk taslaktır.");}}
     h=sonIslem(h,kaynak,a,m);kullanimSay(m);
@@ -421,7 +416,7 @@ function goster(s){
   const h=s.haber;sonHaber=h;
   const kay=(h.sources||[]).map(k=>typeof k==="object"?`${k.name||""}${k.date?" ("+k.date+")":""}${k.url?" — "+k.url:""}${k.supports?" → "+k.supports:""}`:k);
   $("#sonuc").innerHTML=`
-   <div class="ustbar"><div><span class="rozet ${s.model.seviye}">${SEVIYE[s.model.seviye]||""}</span><span class="kucuk">${esc(s.model.saglayici_adi)} · ${esc(s.model.model)} · ${s.sure} sn${s.haber.editor_turu?" · editör turundan geçti":""}</span></div>
+   <div class="ustbar"><div><span class="rozet ${s.model.seviye}">${SEVIYE[s.model.seviye]||""}</span><span class="kucuk">${esc(s.model.saglayici_adi)} · ${esc(s.model.model)} · ${s.sure} sn${s.haber.editor_turu?" · editör turundan geçti":""}${TURLER[s.haber.girdi_turu]?" · algılanan: "+TURLER[s.haber.girdi_turu]:""}</span></div>
    <button class="ikincil" data-kopya="hepsi">Başlık + spot + metni kopyala</button></div>
    ${bikKutu(h)}${liste("Editör notları",h.editor_notes)}
    <div class="alan"><div class="etiket">Mahreç ${kopyaBtn("mahrec")}</div><b>${esc(h.mahrec||"— boş —")}</b></div>
@@ -438,7 +433,7 @@ function goster(s){
 async function yaz(){
   const kaynak=$("#kaynak").value.trim();if(!kaynak){$("#kaynak").focus();return;}
   $("#yazBtn").disabled=true;$("#bos").style.display="none";$("#sonuc").style.display="none";$("#yukleniyor").style.display="block";
-  try{goster(await haberYaz(kaynak,document.querySelector("input[name=mod]:checked").value,$("#ekNot").value,t=>$("#ilerleme").textContent=t));}
+  try{goster(await haberYaz(kaynak,"otomatik",$("#ekNot").value,t=>$("#ilerleme").textContent=t));}
   catch(e){goster({basarili:false,hata:"Beklenmeyen hata: "+e});}
   $("#yazBtn").disabled=false;ustBilgi();
 }
