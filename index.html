@@ -127,6 +127,7 @@ details{font-size:13px;color:var(--soluk);margin-top:8px}.kucuk{font-size:13px;c
   <div class="ayarlar">
     <label><input type="checkbox" data-ayar="emoji"> Sosyal metinde emoji olabilir</label>
     <label><input type="checkbox" data-ayar="zayif_modelde_ekstra_uyari"> Zayıf modelde ekstra uyarı</label>
+    <label><input type="checkbox" data-ayar="editor_turu"> Editör turu (ikinci okuma; ücretsiz kotayı 2 kat kullanır)</label>
   </div>
   <div class="anahtar-satir"><label>Alternatif başlık sayısı</label><input type="text" id="altSayi" style="width:80px"><span></span></div>
   <button class="ikincil" id="ayarKaydet">Kaydet</button>
@@ -158,7 +159,7 @@ const TUR={hiz_siniri:"Hız sınırı (kısa bekleme)",kota_bitti:"Kota doldu",k
   model_yok:"Model adı bulunamadı",sunucu:"Sağlayıcı sunucu hatası",erisim_yok:"Tarayıcıdan erişilemiyor (bağlantı/CORS)",bozuk_cikti:"Model düzgün biçimde yanıt vermedi",
   eksik_cikti:"Model eksik/boş haber üretti",filtre:"Sağlayıcının içerik filtresi engelledi",cok_uzun:"Metin bu model için çok uzun",istek_hatasi:"İstek hatası"};
 const VARSAYILAN_AYAR={yuzde_kelimeyle:true,baslik_buyuk_harf:false,seo_alanlari:true,sosyal_medya_metni:true,emoji:false,alternatif_baslik_sayisi:2,
-  zayif_modelde_ekstra_uyari:true,bik_aktarim_siniri:30,muhabir_adi:"",max_cikti_token:6000,zaman_asimi_sn:180,
+  zayif_modelde_ekstra_uyari:true,editor_turu:true,bik_aktarim_siniri:30,muhabir_adi:"",max_cikti_token:6000,zaman_asimi_sn:180,
   bekleme:{hiz_siniri_dk:2,kota_bitti_sa:6,kredi_bitti_sa:12,anahtar_hatali_sa:24,model_yok_gun:7,sunucu_dk:1,erisim_yok_sa:24}};
 const SEVIYE={ust:"Üst",orta:"Orta",zayif:"Zayıf"};
 
@@ -264,6 +265,13 @@ function kullaniciMesaji(mod,kaynak,ekNot){
   return p.join("\n\n");
 }
 
+function editorMesaji(kaynak,taslak){
+  const t={...taslak};delete t.bik_olcum;delete t.dil_kontrol;
+  return ["GÖREV: Sen bu haber merkezinin yazı işleri müdürüsün. Aşağıdaki muhabir taslağını USTA MUHABİR STANDARDI, DOĞAL HABER DİLİ, BAŞLIK ve SEO kurallarına göre son okumadan geçir: girişi güçlendir, gereksiz kelimeleri at, edilgen ve kalıp cümleleri düzelt, yazım hatalarını gider, başlığı daha net ve güçlü yap. Kaynakta olmayan hiçbir bilgi ekleme, olguları değiştirme ya da silme. Mahreci koru.",
+    "KAYNAK:\n<<<\n"+kaynak.trim()+"\n>>>","MUHABİR TASLAĞI (JSON):\n"+JSON.stringify(t),
+    "Düzeltilmiş hâli aynı JSON biçiminde, tüm alanlarıyla döndür. editor_notes alanına taslaktaki notları koru ve yaptığın önemli değişiklikleri kısaca ekle."].join("\n\n");
+}
+
 /* ======================= çıktı işleme ======================= */
 const BOS={mahrec:"",headline:"",headline_alternatives:[],spot:"",body:"",seo_title:"",meta_description:"",slug:"",keywords:[],social_copy:"",sources:[],verified_facts:[],unverified_claims:[],missing_information:[],editor_notes:[]};
 function jsonAyikla(metin){
@@ -334,6 +342,9 @@ async function haberYaz(kaynak,mod,ekNot,ilerleme){
     try{h=jsonAyikla(await modelCagir(m,anahtar,sistem,kul,a));kaliteKontrol(h,mod);}
     catch(x){if(x instanceof SHata){engelKoy(x,m);den.push({model:m.model,saglayici:m.saglayici,sonuc:"başarısız",neden:TUR[x.tur]||x.tur,detay:String(x.mesaj).slice(0,200),sure:((Date.now()-t1)/1000).toFixed(1)});}
       else den.push({model:m.model,saglayici:m.saglayici,sonuc:"başarısız",neden:"Beklenmeyen hata",detay:String(x).slice(0,200)});continue;}
+    if(a.editor_turu&&mod!=="trend"){ilerleme(`${SAGLAYICILAR[m.saglayici].ad} · ${m.model} editör turu…`);
+      try{const h2=jsonAyikla(await modelCagir(m,anahtar,sistem,editorMesaji(kaynak,h),a));kaliteKontrol(h2,mod);if(!h2.mahrec&&h.mahrec)h2.mahrec=h.mahrec;h2.editor_turu=true;h=h2;}
+      catch(x){if(x instanceof SHata)engelKoy(x,m);h.editor_notes.push("[EDİTÖR TURU] Yapılamadı ("+(TUR[x.tur]||"hata")+"); bu ilk taslaktır.");}}
     h=sonIslem(h,kaynak,a,m);kullanimSay(m);
     const s={basarili:true,haber:h,mod,model:{saglayici:m.saglayici,saglayici_adi:SAGLAYICILAR[m.saglayici].ad,model:m.model,seviye:m.seviye||""},denemeler:den,sure:((Date.now()-t0)/1000).toFixed(1),zaman:new Date().toISOString(),kaynak:kaynak.slice(0,3000)};
     const g=oku("gecmis",[]);g.unshift(s);yazDepo("gecmis",g.slice(0,50));
@@ -410,7 +421,7 @@ function goster(s){
   const h=s.haber;sonHaber=h;
   const kay=(h.sources||[]).map(k=>typeof k==="object"?`${k.name||""}${k.date?" ("+k.date+")":""}${k.url?" — "+k.url:""}${k.supports?" → "+k.supports:""}`:k);
   $("#sonuc").innerHTML=`
-   <div class="ustbar"><div><span class="rozet ${s.model.seviye}">${SEVIYE[s.model.seviye]||""}</span><span class="kucuk">${esc(s.model.saglayici_adi)} · ${esc(s.model.model)} · ${s.sure} sn</span></div>
+   <div class="ustbar"><div><span class="rozet ${s.model.seviye}">${SEVIYE[s.model.seviye]||""}</span><span class="kucuk">${esc(s.model.saglayici_adi)} · ${esc(s.model.model)} · ${s.sure} sn${s.haber.editor_turu?" · editör turundan geçti":""}</span></div>
    <button class="ikincil" data-kopya="hepsi">Başlık + spot + metni kopyala</button></div>
    ${bikKutu(h)}${liste("Editör notları",h.editor_notes)}
    <div class="alan"><div class="etiket">Mahreç ${kopyaBtn("mahrec")}</div><b>${esc(h.mahrec||"— boş —")}</b></div>
