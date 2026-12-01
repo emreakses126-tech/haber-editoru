@@ -1,0 +1,113 @@
+{
+  "_aciklama": "Sıra = öncelik. En üstteki en zeki model önce denenir; kotası/kredisi biterse veya hata verirse alttakine geçilir. Sırayı değiştirmek için satırların yerini değiştir, kapatmak için aktif:false yap. GitHub'da bu dosyayı düzenleyip kaydetmen yeterli.",
+  "modeller": [
+    {
+      "saglayici": "anthropic",
+      "model": "claude-opus-5-5",
+      "seviye": "ust",
+      "aktif": true
+    },
+    {
+      "saglayici": "openai",
+      "model": "gpt-6.2-astra",
+      "seviye": "ust",
+      "aktif": true
+    },
+    {
+      "saglayici": "google",
+      "model": "gemini-4-argon",
+      "seviye": "ust",
+      "aktif": true
+    },
+    {
+      "saglayici": "openai",
+      "model": "gpt-6.2-sol",
+      "seviye": "ust",
+      "aktif": true
+    },
+    {
+      "saglayici": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "seviye": "ust",
+      "aktif": true
+    },
+    {
+      "saglayici": "google",
+      "model": "gemini-3.1-pro-preview",
+      "seviye": "orta",
+      "aktif": true
+    },
+    {
+      "saglayici": "deepseek",
+      "model": "deepseek-v4-pro",
+      "seviye": "orta",
+      "aktif": true
+    },
+    {
+      "saglayici": "openai",
+      "model": "gpt-6.1-terra",
+      "seviye": "orta",
+      "aktif": true
+    },
+    {
+      "saglayici": "google",
+      "model": "gemini-3.8-flash",
+      "seviye": "orta",
+      "aktif": true
+    },
+    {
+      "saglayici": "anthropic",
+      "model": "claude-haiku-5-5",
+      "seviye": "orta",
+      "aktif": true
+    },
+    {
+      "saglayici": "mistral",
+      "model": "mistral-large-latest",
+      "seviye": "orta",
+      "aktif": true
+    },
+    {
+      "saglayici": "deepseek",
+      "model": "deepseek-flash",
+      "seviye": "orta",
+      "aktif": true
+    },
+    {
+      "saglayici": "openai",
+      "model": "gpt-6-luna",
+      "seviye": "zayif",
+      "aktif": true
+    },
+    {
+      "saglayici": "google",
+      "model": "gemini-3.5-flash-lite",
+      "seviye": "zayif",
+      "aktif": true
+    },
+    {
+      "saglayici": "groq",
+      "model": "openai/gpt-oss-120b",
+      "seviye": "zayif",
+      "aktif": true
+    },
+    {
+      "saglayici": "mistral",
+      "model": "mistral-small-latest",
+      "seviye": "zayif",
+      "aktif": true
+    },
+    {
+      "saglayici": "openrouter",
+      "model": "openrouter/auto",
+      "seviye": "zayif",
+      "aktif": true
+    },
+    {
+      "saglayici": "google",
+      "model": "gemini-3.1-flash-lite",
+      "seviye": "zayif",
+      "aktif": true
+    }
+  ]
+}
