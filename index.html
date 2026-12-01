@@ -76,6 +76,7 @@ details{font-size:13px;color:var(--soluk);margin-top:8px}.kucuk{font-size:13px;c
     <label><input type="radio" name="mod" value="ozgunlestir" checked><span>Özgünleştir</span></label>
     <label><input type="radio" name="mod" value="son_dakika"><span>Son dakika</span></label>
     <label><input type="radio" name="mod" value="konudan_haber"><span>Notlardan haber</span></label>
+    <label><input type="radio" name="mod" value="ses_metni"><span>Ses kaydından haber</span></label>
     <label><input type="radio" name="mod" value="trend"><span>Trend konu</span></label>
     <label><input type="radio" name="mod" value="editorluk"><span>Taslağı düzelt</span></label>
   </div>
@@ -147,10 +148,12 @@ const MODLAR={
   ozgunlestir:"KAYNAK METNİ ÖZGÜNLEŞTİR. Olguları koru, haberi önem sırasına göre baştan kur. Kaynağın cümle yapısını ve paragraf sırasını kopyalama.",
   son_dakika:"SON DAKİKA HABERİ YAZ. Kısa tut: başlık, spot ve 2-4 kısa paragraf. Yalnızca teyitli ilk bilgiler. Belirsizliği açıkça yaz, neden uydurma.",
   konudan_haber:"VERİLEN KONU VE NOTLARDAN HABER TASLAĞI YAZ. Notlarda olmayan hiçbir olguyu ekleme. Haber için gereken ama verilmeyen bilgileri missing_information alanına yaz.",
+  ses_metni:"BU BİR SES KAYDI / KONUŞMA DÖKÜMÜ. Konuşmacıyı belirle, dolgu sözcüklerini ve tekrarları at, en önemli açıklamayı başa al ve kime ait olduğunu belirt. Döküm hatası şüphesi olan yerleri editor_notes alanına yaz.",
   trend:"BU BİR TREND / GÜNDEM TERİMİ. Önce terimin neye karşılık geldiğini verilen bilgiden belirle. Haber yazmaya yetecek doğrulanmış bilgi yoksa headline ve body boş kalsın; editor_notes alanına 'doğrulanacak konu' notu ve neyin kontrol edilmesi gerektiğini yaz.",
   editorluk:"VERİLEN HABER TASLAĞINI EDİTÖR GÖZÜYLE DÜZELT. Olguları değiştirme. Dil, akış, başlık ve spot sorunlarını gider; yaptığın önemli değişiklikleri editor_notes alanında kısaca belirt.",
 };
 const KLISELER=["büyük önem taşı","vatandaşlar merak","gözler","büyük yankı","sosyal medyada gündem","nefesleri kesti","işte detaylar","işte ayrıntılar","şok","bomba","yer yerinden","flaş gelişme","araştırmalar sürüyor","yakından takip ediliyor","herkes bunu konuşuyor","bakın ne oldu","işte o isim"];
+const YZ_KALIPLARI=["bu bağlamda","bu çerçevede","sonuç olarak","özetle","büyük önem taşı","yeni bir dönem","merakla bekleniyor","önemli bir adım","dikkat çekici","kritik öneme","büyük bir memnuniyetle","son derece","bunun yanı sıra","öte yandan","peki bu ne anlama","geniş yankı","altını çizdi"];
 const TUR={hiz_siniri:"Hız sınırı (kısa bekleme)",kota_bitti:"Kota doldu",kredi_bitti:"Kredi / bakiye bitti",anahtar_hatali:"API anahtarı hatalı veya yetkisiz",
   model_yok:"Model adı bulunamadı",sunucu:"Sağlayıcı sunucu hatası",erisim_yok:"Tarayıcıdan erişilemiyor (bağlantı/CORS)",bozuk_cikti:"Model düzgün biçimde yanıt vermedi",
   eksik_cikti:"Model eksik/boş haber üretti",filtre:"Sağlayıcının içerik filtresi engelledi",cok_uzun:"Metin bu model için çok uzun",istek_hatasi:"İstek hatası"};
@@ -262,7 +265,7 @@ function kullaniciMesaji(mod,kaynak,ekNot){
 }
 
 /* ======================= çıktı işleme ======================= */
-const BOS={mahrec:"",headline:"",headline_alternatives:[],spot:"",body:"",seo_title:"",meta_description:"",keywords:[],social_copy:"",sources:[],verified_facts:[],unverified_claims:[],missing_information:[],editor_notes:[]};
+const BOS={mahrec:"",headline:"",headline_alternatives:[],spot:"",body:"",seo_title:"",meta_description:"",slug:"",keywords:[],social_copy:"",sources:[],verified_facts:[],unverified_claims:[],missing_information:[],editor_notes:[]};
 function jsonAyikla(metin){
   let t=String(metin).trim().replace(/^```(?:json)?\s*|\s*```$/g,""),v;
   try{v=JSON.parse(t)}catch(e){const b=t.indexOf("{"),s=t.lastIndexOf("}");if(b<0||s<=b)throw new SHata("bozuk_cikti","Model geçerli JSON döndürmedi");
@@ -271,7 +274,7 @@ function jsonAyikla(metin){
   const h=JSON.parse(JSON.stringify(BOS));for(const k in v)if(k in h)h[k]=v[k];
   for(const k of["headline_alternatives","keywords","verified_facts","unverified_claims","missing_information","editor_notes","sources"]){
     if(typeof h[k]==="string")h[k]=h[k].trim()?[h[k]]:[];else if(!Array.isArray(h[k]))h[k]=[];}
-  for(const k of["mahrec","headline","spot","body","seo_title","meta_description","social_copy"])if(typeof h[k]!=="string")h[k]=h[k]==null?"":String(h[k]);
+  for(const k of["mahrec","headline","spot","body","seo_title","meta_description","slug","social_copy"])if(typeof h[k]!=="string")h[k]=h[k]==null?"":String(h[k]);
   return h;
 }
 function kaliteKontrol(h,mod){
@@ -306,6 +309,10 @@ function sonIslem(h,kaynak,a,m){
   if(yeni.length)notlar.push(`[OTOMATİK KONTROL] Kaynakta geçmeyen sayı/tarih: ${yeni.slice(0,12).join(", ")} — kaynağa göre kontrol et (yazıyla yazılmış sayılar da olabilir).`);
   const kucuk=yaz.toLocaleLowerCase("tr-TR"),bul=KLISELER.filter(k=>kucuk.includes(k));
   if(bul.length)notlar.push(`[OTOMATİK KONTROL] Kaçınılacak kalıp bulundu: ${bul.map(b=>"“"+b+"”").join(", ")} — kaynakta gerçekten karşılığı yoksa çıkar.`);
+  const yzBul=YZ_KALIPLARI.filter(k=>kucuk.includes(k)),tire=(yaz.match(/—/g)||[]).length,bag=(String(h.body).match(/(^|\n)\s*(Ayrıca|Öte yandan|Bunun yanı sıra)/g)||[]).length;
+  const dil=[];if(yzBul.length)dil.push("kalıplar: "+yzBul.map(b=>"“"+b+"”").join(", "));if(tire)dil.push(tire+" uzun tire (—)");if(bag>1)dil.push(bag+" paragraf bağlaçla başlıyor");
+  h.dil_kontrol={sayi:yzBul.length+tire+(bag>1?bag:0),ayrinti:dil};
+  if(dil.length)notlar.push(`[DİL] Yapay zekâ metinlerinde sık görülen işaretler: ${dil.join("; ")}. Bu cümleleri yayından önce kendi cümlelerinle yeniden yaz.`);
   const o=birebirOlcum(kaynak,`${h.headline}\n${h.spot}\n${h.body}`);h.bik_olcum=o;const sinir=a.bik_aktarim_siniri;
   if(o.kaynaktan_kullanilan>sinir||o.metnin_birebir_orani>sinir)notlar.unshift(`[BİK] Kaynakla birebir örtüşme yüksek: kaynak metnin yüzde ${o.kaynaktan_kullanilan} kadarı aynen alınmış; yazılan metnin yüzde ${o.metnin_birebir_orani} kadarı kaynakla birebir aynı. Kaynak başka bir yayınsa sınır yüzde ${sinir}. Örnek kopya: “${o.en_uzun_dizi.slice(0,120)}”. Bu kısımları yeniden yaz.`);
   if(!h.mahrec.trim())notlar.push("[BİK] Mahreç (kaynak satırı) boş: kurum, ajans, yayın adı veya 'Haber Merkezi' yazılmalı.");
@@ -391,11 +398,12 @@ $("#gecmisSil").onclick=()=>{yazDepo("gecmis",[]);gecmisCiz();};
 const kopyaBtn=id=>`<button class="ikincil" data-kopya="${id}">Kopyala</button>`;
 function kopyala(id){const h=sonHaber;let t;
   if(id==="hepsi")t=`${h.headline}\n\n${h.spot}\n\n${h.mahrec?h.mahrec+"\n\n":""}${h.body}`;
-  else if(id==="seo")t=`SEO başlık: ${h.seo_title}\nMeta: ${h.meta_description}\nAnahtar kelimeler: ${(h.keywords||[]).join(", ")}`;else t=h[id];
+  else if(id==="seo")t=`SEO başlık: ${h.seo_title}\nMeta: ${h.meta_description}\nSlug: ${h.slug||""}\nAnahtar kelimeler: ${(h.keywords||[]).join(", ")}`;else t=h[id];
   navigator.clipboard.writeText(t);}
 const liste=(b,d,c="")=>d&&d.length?`<div class="alan"><div class="etiket">${b}</div><ul class="notlar ${c}">${d.map(x=>`<li>${esc(typeof x==="object"?JSON.stringify(x):x)}</li>`).join("")}</ul></div>`:"";
 function bikKutu(h){const o=h.bik_olcum||{},k=o.kaynaktan_kullanilan||0,m=o.metnin_birebir_orani||0,as=Math.max(k,m)>ayar().bik_aktarim_siniri;
-  return`<div class="notlar ${as?"kirmizi":"yesil"}" style="padding-left:14px"><b>BİK 24. madde ölçümü:</b> kaynak metnin yüzde ${k} kadarı aynen alınmış · yazılan metnin yüzde ${m} kadarı birebir aynı ${as?"— <b>sınır aşıldı, yeniden yaz</b>":"— sınırın altında"}</div>`;}
+  const d=h.dil_kontrol||{sayi:0};
+  return`<div class="notlar ${as?"kirmizi":"yesil"}" style="padding-left:14px"><b>BİK 24. madde ölçümü:</b> kaynak metnin yüzde ${k} kadarı aynen alınmış · yazılan metnin yüzde ${m} kadarı birebir aynı ${as?"— <b>sınır aşıldı, yeniden yaz</b>":"— sınırın altında"}</div><div class="notlar ${d.sayi?"":"yesil"}" style="padding-left:14px"><b>Dil kontrolü:</b> ${d.sayi?d.sayi+" yapay zekâ kalıbı bulundu, editör notlarına bak":"yapay zekâ kalıbı bulunmadı"}</div>`;}
 function goster(s){
   $("#bos").style.display="none";$("#yukleniyor").style.display="none";$("#sonuc").style.display="block";
   if(!s.basarili){$("#sonuc").innerHTML=`<div class="notlar kirmizi" style="padding-left:14px"><b>${esc(s.hata)}</b></div>`+(s.denemeler||[]).map(d=>`<div class="kucuk">• ${esc(d.saglayici)}/${esc(d.model)} — ${esc(d.neden)} ${esc(d.detay||"")}</div>`).join("");return;}
@@ -410,7 +418,7 @@ function goster(s){
      ${(h.headline_alternatives||[]).length?`<ul class="kucuk">${h.headline_alternatives.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:""}</div>
    <div class="alan"><div class="etiket">Spot ${kopyaBtn("spot")}</div><div class="spot">${esc(h.spot)}</div></div>
    <div class="alan"><div class="etiket">Haber metni ${kopyaBtn("body")}</div><div class="govde">${String(h.body||"").split(/\n\s*\n/).map(p=>`<p>${esc(p)}</p>`).join("")}</div></div>
-   ${h.seo_title||h.meta_description?`<div class="alan"><div class="etiket">SEO ${kopyaBtn("seo")}</div><b>${esc(h.seo_title)}</b><br>${esc(h.meta_description)}<br><span class="kucuk">${esc((h.keywords||[]).join(", "))}</span></div>`:""}
+   ${h.seo_title||h.meta_description?`<div class="alan"><div class="etiket">SEO ${kopyaBtn("seo")}</div><b>${esc(h.seo_title)}</b> <span class="kucuk">(${String(h.seo_title||"").length} karakter)</span><br>${esc(h.meta_description)} <span class="kucuk">(${String(h.meta_description||"").length} karakter)</span><br>${h.slug?`<code>${esc(h.slug)}</code><br>`:""}<span class="kucuk">${esc((h.keywords||[]).join(", "))}</span></div>`:""}
    ${h.social_copy?`<div class="alan"><div class="etiket">Sosyal medya ${kopyaBtn("social_copy")}</div>${esc(h.social_copy)}</div>`:""}
    ${liste("Eksik bilgiler",h.missing_information)}${liste("Teyitsiz iddialar",h.unverified_claims,"kirmizi")}${liste("Kaynaklar",kay)}${liste("Doğrulanmış olgular",h.verified_facts)}
    ${(s.denemeler||[]).length?`<details><summary>Atlanan / başarısız modeller (${s.denemeler.length})</summary>${s.denemeler.map(d=>`<div>• ${esc(d.saglayici)}/${esc(d.model)} — ${esc(d.neden)} ${esc(d.detay||"")}</div>`).join("")}</details>`:""}`;
