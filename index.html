@@ -361,7 +361,7 @@ document.querySelectorAll("[data-ayar]").forEach(c=>c.addEventListener("change",
 $("#ayarKaydet").onclick=()=>{const a=oku("ayar",{});a.muhabir_adi=$("#muhabirAdi").value;a.alternatif_baslik_sayisi=parseInt($("#altSayi").value)||0;yazDepo("ayar",a);$("#ayarKaydet").textContent="Kaydedildi ✓";setTimeout(()=>$("#ayarKaydet").textContent="Kaydet",1500);};
 
 function anahtarAlanlariCiz(){const an=anahtarlar();
-  $("#anahtarAlanlari").innerHTML=Object.entries(SAGLAYICILAR).map(([k,s])=>`<div class="anahtar-satir"><label>${s.ad}</label><input type="password" data-anahtar="${k}" value="${esc(an[k]||"")}" placeholder="boş = atla" autocomplete="off"><a href="${s.link}" target="_blank" rel="noopener">anahtar al ↗</a></div>`).join("");}
+  $("#anahtarAlanlari").innerHTML=Object.entries(SAGLAYICILAR).filter(([k])=>MODELLER.some(m=>m.saglayici===k)).map(([k,s])=>`<div class="anahtar-satir"><label>${s.ad}</label><input type="password" data-anahtar="${k}" value="${esc(an[k]||"")}" placeholder="boş = atla" autocomplete="off"><a href="${s.link}" target="_blank" rel="noopener">anahtar al ↗</a></div>`).join("");}
 $("#anahtarKaydet").onclick=()=>{const an={};document.querySelectorAll("[data-anahtar]").forEach(i=>{if(i.value.trim())an[i.dataset.anahtar]=i.value.trim()});yazDepo("anahtarlar",an);
   engelSil(Object.keys(SAGLAYICILAR).map(k=>"saglayici:"+k));if(Object.keys(an).length)bant("");$("#kaydedildi").textContent="Kaydedildi ✓";setTimeout(()=>$("#kaydedildi").textContent="",2000);ustBilgi();};
 
