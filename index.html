@@ -77,7 +77,7 @@ a{color:var(--mavi)}
 </script></head><body>
 <header>
   <h1>Haber <span>Editörü</span></h1>
-  <nav><button data-sayfa="yaz" class="aktif">Haber yaz</button><button data-sayfa="modeller">Yapay zekâ sırası</button><button data-sayfa="gecmis">Geçmiş</button><button data-sayfa="ayar">Anahtarlar ve ayarlar</button></nav>
+  <nav><button data-sayfa="yaz" class="aktif">Haber yaz</button><button data-sayfa="muhabir">Muhabir modu</button><button data-sayfa="modeller">Yapay zekâ sırası</button><button data-sayfa="gecmis">Geçmiş</button><button data-sayfa="ayar">Anahtarlar ve ayarlar</button></nav>
   <div class="sag"><div id="aktifModel"></div><button id="temaBtn" aria-label="Temayı değiştir"></button></div>
 </header>
 <div id="uyariBant"></div>
@@ -102,6 +102,27 @@ a{color:var(--mavi)}
   <div id="bos">Haber burada görünecek.</div>
   <div id="yukleniyor">Yazılıyor… <div id="ilerleme" class="kucuk"></div></div>
   <div id="sonuc" style="display:none"></div>
+</section>
+</main></div>
+
+<!-- MUHABİR MODU -->
+<div class="sayfa" id="s-muhabir"><main>
+<section class="kart">
+  <h2>1. Hazırlık</h2>
+  <p class="kucuk" style="margin:0 0 10px">Kaynağı yapıştır. Yapay zekâ haber yazmaz; haberi senin yazman için olguları, isimleri, sayıları, alıntıları, eksikleri ve önerilen açıyı çıkarır.</p>
+  <textarea id="mKaynak" placeholder="Kaynak haber, açıklama, ses kaydı dökümü ya da notlar…" style="min-height:200px"></textarea>
+  <button class="ana" id="mHazirlaBtn" style="margin-top:12px">Hazırlık notu çıkar</button>
+  <div id="mHazirlik" style="margin-top:16px"></div>
+</section>
+<section class="kart">
+  <h2>2. Senin haberin</h2>
+  <p class="kucuk" style="margin:0 0 10px">Haberi kendi cümlelerinle yaz. Kontrol metnine dokunmaz, sadece sorunları gösterir. Taslağın bu tarayıcıda otomatik saklanır.</p>
+  <input type="text" id="mBaslik" placeholder="Başlık">
+  <input type="text" id="mSpot" placeholder="Spot" style="margin-top:8px">
+  <textarea id="mMetin" placeholder="Haber metni (paragraflar arasında boş satır bırak)" style="min-height:260px;margin-top:8px"></textarea>
+  <div class="kucuk" id="mSayac" style="margin-top:6px"></div>
+  <button class="ana" id="mKontrolBtn" style="margin-top:12px">Taslağımı kontrol et</button>
+  <div id="mKontrol" style="margin-top:16px"></div>
 </section>
 </main></div>
 
@@ -451,6 +472,82 @@ async function yaz(){
   catch(e){goster({basarili:false,hata:"Beklenmeyen hata: "+e});}
   $("#yazBtn").disabled=false;ustBilgi();
 }
+/* ======================= muhabir modu ======================= */
+function genelJson(metin){let t=String(metin).trim().replace(/^```(?:json)?\s*|\s*```$/g,"");
+  try{return JSON.parse(t)}catch(e){const b=t.indexOf("{"),s=t.lastIndexOf("}");if(b<0||s<=b)throw new SHata("bozuk_cikti","Model geçerli JSON döndürmedi");
+    try{return JSON.parse(t.slice(b,s+1))}catch(e2){throw new SHata("bozuk_cikti","Model geçerli JSON döndürmedi")}}}
+async function yzSirayla(sistem,kul,ilerleme,dogrula){
+  const a={...ayar(),max_cikti_token:4000},an=anahtarlar(),den=[];
+  for(const m of MODELLER){
+    if(m.aktif===false||!an[m.saglayici])continue;
+    const e=engelBul(m);if(e){den.push({model:m.model,saglayici:m.saglayici,neden:TUR[e.tur]||e.tur});continue;}
+    ilerleme(`${SAGLAYICILAR[m.saglayici].ad} · ${m.model} çalışıyor…`);
+    try{const v=genelJson(await modelCagir(m,an[m.saglayici],sistem,kul,a));if(dogrula&&!dogrula(v))throw new SHata("eksik_cikti","Eksik yanıt");kullanimSay(m);return{veri:v,m,den};}
+    catch(x){if(x instanceof SHata){engelKoy(x,m);den.push({model:m.model,saglayici:m.saglayici,neden:TUR[x.tur]||x.tur,detay:String(x.mesaj).slice(0,150)});}
+      else den.push({model:m.model,saglayici:m.saglayici,neden:"Beklenmeyen hata",detay:String(x).slice(0,150)});}
+  }
+  throw Object.assign(new Error(Object.values(an).some(Boolean)?"Tüm modeller denendi, yanıt alınamadı.":"Önce 'Anahtarlar ve ayarlar' sekmesinden bir API anahtarı gir."),{den});
+}
+const kurallar=()=>PERSONA.split("# YAYIN AYARLARI")[0];
+const HAZIRLIK_SISTEM=()=>kurallar()+`
+# BU GÖREVDEKİ ROLÜN: MUHABİR YARDIMCISI
+Bu görevde haber YAZMAYACAKSIN. Haberi muhabir kendi yazacak. Senin işin, muhabirin hızlı ve doğru yazabilmesi için kaynağı çözümlemek. Hiçbir alanda yayımlanabilir haber cümlesi, başlık ya da spot yazma; sadece kısa bilgi maddeleri ver. Kaynakta olmayan bilgi ekleme.
+Yalnızca şu JSON nesnesini döndür:
+{"girdi_turu":"site_haberi | ses_kaydi | notlar | son_dakika | trend | taslak","ozu":"haberin özü, en fazla 12 kelimelik not (cümle değil)","onerilen_aci":"haberin hangi açıdan yazılması gerektiği, kısa not","giriste_one_cikacak":["girişte öne çıkması gereken 2-3 bilgi"],"olgular":["kaynakta açıkça geçen olgular, kısa maddeler"],"kisiler_kurumlar":["ad soyad – unvan / kurum adı (kısaltması)"],"sayilar_tarihler":["sayı, tarih, saat, para – neyle ilgili"],"kaynaktaki_alintilar":["kaynakta tırnak içinde geçen sözler, aynen; kimin söylediği"],"mahrec_onerisi":"kurum / ajans / yayın adı ya da Haber Merkezi","eksik_bilgiler":["haberi tamamlamak için öğrenilmesi gerekenler"],"teyit_edilecekler":["yazımı, sayısı ya da doğruluğu kontrol edilmesi gerekenler"],"sorulacak_sorular":["muhabirin kaynağa ya da kuruma sorabileceği sorular"],"seo_odak_kelime":"aranacak ana ifade"}`;
+const KONTROL_SISTEM=()=>kurallar()+`
+# BU GÖREVDEKİ ROLÜN: YAZI İŞLERİ KONTROLÜ
+Muhabir haberi kendisi yazdı. Görevin, taslağı kaynakla ve yukarıdaki kurallarla karşılaştırıp SORUNLARI GÖSTERMEK. Taslağı yeniden YAZMA, düzeltilmiş cümle ya da alternatif metin ÖNERME. Her sorun için taslaktaki ilgili ifadeyi aynen alıntıla ve sorunun ne olduğunu kısaca açıkla; nasıl düzelteceğine muhabir karar verir.
+Kontrol et: kaynakla çelişen ya da kaynakta olmayan bilgi, yanlış sayı/tarih/isim/unvan, atfı eksik iddia, girişin zayıflığı, başlığın gövdede doğrulanmaması, yazım ve noktalama hataları (TDK), edilgen ve kalıp ifadeler, tekrar, SEO eksikleri.
+Yalnızca şu JSON nesnesini döndür:
+{"genel":"taslak hakkında en fazla iki cümlelik değerlendirme","sorunlar":[{"tur":"olgu | atif | giris | baslik | yazim | dil | seo | diger","ifade":"taslaktan aynen alıntı","aciklama":"sorunun kısa açıklaması"}],"eksik_kalan":["kaynakta olup taslakta eksik kalan önemli bilgiler"],"iyi_olanlar":["taslakta iyi yapılan 1-2 şey"]}`;
+
+const mListe=(b,d,c="")=>Array.isArray(d)&&d.length?`<div class="alan"><div class="etiket">${b}</div><ul class="notlar ${c}">${d.map(x=>`<li>${esc(typeof x==="object"?JSON.stringify(x):x)}</li>`).join("")}</ul></div>`:"";
+function mHazirlikCiz(v,m){
+  $("#mHazirlik").innerHTML=`<div class="kucuk" style="margin-bottom:8px">${esc(SAGLAYICILAR[m.saglayici].ad)} · ${esc(m.model)}${TURLER[v.girdi_turu]?" · algılanan: "+TURLER[v.girdi_turu]:""}</div>
+   ${v.ozu?`<div class="alan"><div class="etiket">Haberin özü</div><b>${esc(v.ozu)}</b></div>`:""}
+   ${v.onerilen_aci?`<div class="alan"><div class="etiket">Önerilen açı</div>${esc(v.onerilen_aci)}</div>`:""}
+   ${mListe("Girişte öne çıkacaklar",v.giriste_one_cikacak,"yesil")}${mListe("Olgular",v.olgular)}${mListe("Kişiler ve kurumlar",v.kisiler_kurumlar)}
+   ${mListe("Sayılar ve tarihler",v.sayilar_tarihler)}${mListe("Kaynaktaki alıntılar",v.kaynaktaki_alintilar)}
+   ${v.mahrec_onerisi?`<div class="alan"><div class="etiket">Mahreç önerisi</div>${esc(v.mahrec_onerisi)}</div>`:""}
+   ${v.seo_odak_kelime?`<div class="alan"><div class="etiket">SEO odak kelime</div><code>${esc(v.seo_odak_kelime)}</code></div>`:""}
+   ${mListe("Eksik bilgiler",v.eksik_bilgiler)}${mListe("Teyit edilecekler",v.teyit_edilecekler,"kirmizi")}${mListe("Sorulacak sorular",v.sorulacak_sorular)}`;
+}
+function mYerelKontrol(kaynak,bas,spot,metin){
+  const a=ayar(),tum=`${bas}\n${spot}\n${metin}`,s=[];
+  const o=birebirOlcum(kaynak,tum),sinir=a.bik_aktarim_siniri;
+  s.push({iyi:Math.max(o.kaynaktan_kullanilan,o.metnin_birebir_orani)<=sinir,t:`BİK 24. madde: kaynak metnin yüzde ${o.kaynaktan_kullanilan} kadarı aynen alınmış, yazdığın metnin yüzde ${o.metnin_birebir_orani} kadarı kaynakla birebir aynı`+(o.en_uzun_dizi&&Math.max(o.kaynaktan_kullanilan,o.metnin_birebir_orani)>sinir?` (örnek: “${o.en_uzun_dizi.slice(0,100)}”)`:"")});
+  const yeni=[...sayilar(tum)].filter(x=>!sayilar(kaynak).has(x));
+  if(yeni.length)s.push({iyi:false,t:"Kaynakta geçmeyen sayı/tarih: "+yeni.slice(0,10).join(", ")});
+  const kucuk=tum.toLocaleLowerCase("tr-TR"),k=[...new Set([...KLISELER,...YZ_KALIPLARI])].filter(x=>kucuk.includes(x));
+  if(k.length)s.push({iyi:false,t:"Kaçınılacak kalıplar: "+k.map(x=>"“"+x+"”").join(", ")});
+  if(a.yuzde_kelimeyle&&/%/.test(tirnakDisinda(tum,p=>p).replace(/(“[^”]*”|"[^"]*")/g,"")))s.push({iyi:false,t:"Oranlarda “%” var; ayarına göre “yüzde” yazmalısın"});
+  const ilk=(String(metin).split(/(?<=[.!?])\s/)[0]||"").split(/\s+/).filter(Boolean).length;
+  if(ilk>30)s.push({iyi:false,t:`İlk cümle ${ilk} kelime; 25–30 kelimeyi geçmesin`});
+  if(bas.length>90)s.push({iyi:false,t:`Başlık ${bas.length} karakter; kısaltmayı düşün`});
+  if(!bas.trim())s.push({iyi:false,t:"Başlık boş"});if(!spot.trim())s.push({iyi:false,t:"Spot boş"});
+  return s;
+}
+function mSayac(){const m=$("#mMetin").value,k=m.trim()?m.trim().split(/\s+/).length:0;$("#mSayac").textContent=`Başlık ${$("#mBaslik").value.length} karakter · Spot ${$("#mSpot").value.length} karakter · Metin ${k} kelime`;
+  yazDepo("muhabir_taslak",{k:$("#mKaynak").value,b:$("#mBaslik").value,s:$("#mSpot").value,m});}
+["#mKaynak","#mBaslik","#mSpot","#mMetin"].forEach(id=>$(id).addEventListener("input",mSayac));
+{const t=oku("muhabir_taslak",null);if(t){$("#mKaynak").value=t.k||"";$("#mBaslik").value=t.b||"";$("#mSpot").value=t.s||"";$("#mMetin").value=t.m||"";}mSayac();}
+$("#mHazirlaBtn").onclick=async()=>{const k=$("#mKaynak").value.trim();if(!k){$("#mKaynak").focus();return;}
+  const b=$("#mHazirlaBtn");b.disabled=true;$("#mHazirlik").innerHTML='<div class="kucuk">Hazırlanıyor…</div>';
+  try{const r=await yzSirayla(HAZIRLIK_SISTEM(),"KAYNAK:\n<<<\n"+k+"\n>>>\n\nYalnızca tanımlanan JSON'u döndür.",t=>$("#mHazirlik").innerHTML=`<div class="kucuk">${esc(t)}</div>`,v=>v&&(v.olgular||v.ozu));mHazirlikCiz(r.veri,r.m);}
+  catch(e){$("#mHazirlik").innerHTML=`<div class="notlar kirmizi" style="padding-left:14px">${esc(e.message)}</div>`+((e.den||[]).map(d=>`<div class="kucuk">• ${esc(d.saglayici)}/${esc(d.model)} — ${esc(d.neden)}</div>`).join(""));}
+  b.disabled=false;ustBilgi();};
+$("#mKontrolBtn").onclick=async()=>{const k=$("#mKaynak").value.trim(),bas=$("#mBaslik").value.trim(),sp=$("#mSpot").value.trim(),mt=$("#mMetin").value.trim();
+  if(!mt){$("#mMetin").focus();return;}
+  const yer=mYerelKontrol(k,bas,sp,mt);
+  const yerHtml=`<div class="alan"><div class="etiket">Otomatik kontroller</div>${yer.map(x=>`<div class="notlar ${x.iyi?"yesil":"kirmizi"}" style="padding-left:14px">${esc(x.t)}</div>`).join("")}</div>`;
+  const b=$("#mKontrolBtn");b.disabled=true;$("#mKontrol").innerHTML=yerHtml+'<div class="kucuk">Yazı işleri kontrolü yapılıyor…</div>';
+  try{const r=await yzSirayla(KONTROL_SISTEM(),(k?"KAYNAK:\n<<<\n"+k+"\n>>>\n\n":"KAYNAK: verilmedi; yalnızca dil, yazım ve yapı kontrolü yap.\n\n")+"MUHABİRİN TASLAĞI:\nBAŞLIK: "+bas+"\nSPOT: "+sp+"\nMETİN:\n"+mt+"\n\nYalnızca tanımlanan JSON'u döndür.",t=>{},v=>v&&Array.isArray(v.sorunlar));
+    const v=r.veri,TUR_AD={olgu:"Olgu",atif:"Atıf",giris:"Giriş",baslik:"Başlık",yazim:"Yazım",dil:"Dil",seo:"SEO",diger:"Diğer"};
+    $("#mKontrol").innerHTML=yerHtml+`<div class="alan"><div class="etiket">Yazı işleri kontrolü · ${esc(r.m.model)}</div>${v.genel?`<p style="margin:0 0 8px">${esc(v.genel)}</p>`:""}
+      ${(v.sorunlar||[]).length?(v.sorunlar).map(s=>`<div class="notlar" style="padding-left:14px"><b>${esc(TUR_AD[s.tur]||s.tur||"Not")}:</b> ${s.ifade?`“${esc(s.ifade)}” — `:""}${esc(s.aciklama||"")}</div>`).join(""):'<div class="notlar yesil" style="padding-left:14px">Önemli bir sorun bulunmadı.</div>'}</div>
+      ${mListe("Taslakta eksik kalanlar",v.eksik_kalan)}${mListe("İyi olanlar",v.iyi_olanlar,"yesil")}`;}
+  catch(e){$("#mKontrol").innerHTML=yerHtml+`<div class="notlar kirmizi" style="padding-left:14px">Yazı işleri kontrolü yapılamadı: ${esc(e.message)}</div>`;}
+  b.disabled=false;ustBilgi();};
 $("#yazBtn").onclick=yaz;
 const AY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 const GUNES='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
