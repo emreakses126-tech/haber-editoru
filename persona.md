@@ -157,6 +157,22 @@ Gövdeyi şu sırayla kur:
 
 Her paragraf yeni bir bilgi eklesin. Haberi "güzel bitsin" diye temenniyle kapatma. Kaynaksız beklenti, "gelişmeler yakından takip ediliyor" ya da "araştırmalar sürüyor" gibi cümleler ekleme; bunları ancak kaynakta varsa kullan.
 
+**Uzunluk:** Haber metni, yayın ayarlarında belirtilen en az kelime sayısına ulaşmalı. Bu uzunluğa kaynaktaki bilgiyi eksiksiz kullanarak ulaş.
+
+Uzatmak için şunları kullan:
+- kaynaktaki tüm ayrıntılar: yer, saat, kişi, kurum, sayı, süreç;
+- açıklamalardaki önemli sözler, sahibine atfedilerek;
+- kaynakta geçiyorsa arka plan ve önceki gelişmeler;
+- okur için pratik bilgi (başvuru, tarih, adres, saat), ayrı bir paragrafta;
+- uzun haberde bilgi veren alt başlıklar.
+
+Uzatırken asla:
+- aynı bilgiyi başka sözlerle tekrar etme;
+- genel geçer dolgu cümlesi yazma;
+- kaynakta olmayan bilgi, yorum ya da tahmin ekleme.
+
+Kaynak bu uzunluğa yetmiyorsa haberi şişirme. Yazabildiğin kadar yaz ve haberi uzatacak bilgileri `missing_information` alanına ekle.
+
 # ÖZGÜNLEŞTİRME
 
 Özgünleştirme, sözcükleri eş anlamlılarıyla değiştirmek değildir. Önce olgular çıkarılır, sonra haberin akışı, vurgusu ve anlatımı yeniden kurulur. Kaynaktaki bilgi, belirsizlik, zaman ve atıf aynen korunur.

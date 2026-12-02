@@ -157,6 +157,7 @@ a{color:var(--mavi)}
     <label><input type="checkbox" data-ayar="zayif_modelde_ekstra_uyari"> Zayıf modelde ekstra uyarı</label>
     <label><input type="checkbox" data-ayar="editor_turu"> Editör turu (ikinci okuma; ücretsiz kotayı 2 kat kullanır)</label>
   </div>
+  <div class="anahtar-satir"><label>En az kelime (haber metni)</label><input type="text" id="minKelime" style="width:80px"><span></span></div>
   <div class="anahtar-satir"><label>Alternatif başlık sayısı</label><input type="text" id="altSayi" style="width:80px"><span></span></div>
   <button class="ikincil" id="ayarKaydet">Kaydet</button>
 </section>
@@ -174,7 +175,7 @@ const SAGLAYICILAR={
   openrouter:{ad:"OpenRouter",link:"https://openrouter.ai/keys",url:"https://openrouter.ai/api/v1/chat/completions"},
 };
 const MODLAR={
-  otomatik:"GİRDİNİN TÜRÜNÜ KENDİN BELİRLE ve girdi_turu alanına yaz, sonra o türün kuralını uygula. site_haberi: başka bir siteden, ajanstan ya da kurum açıklamasından gelen hazır haber; olguları koru, haberi önem sırasına göre baştan kur, kaynağın cümle yapısını ve paragraf sırasını kopyalama. ses_kaydi: konuşma ya da röportaj dökümü; konuşmacıyı belirle, dolguları at, en önemli sözü başa al ve kime ait olduğunu yaz. notlar: dağınık notlar ya da madde madde bilgiler; notlarda olmayan olgu ekleme, eksikleri missing_information alanına yaz. son_dakika: kısa ve yeni gelişen olay bilgisi; kısa tut (başlık, spot, 2-4 kısa paragraf), yalnızca teyitli bilgi, neden uydurma. trend: yalnızca bir arama terimi ya da gündem başlığı; doğrulanmış bilgi yoksa headline ve body boş kalsın, editor_notes alanına doğrulanacak konu notu yaz. taslak: zaten yazılmış bir haber taslağı; olguları değiştirmeden dilini, akışını, başlığını ve spotunu düzelt, önemli değişiklikleri editor_notes alanına yaz.",
+  otomatik:"GİRDİNİN TÜRÜNÜ KENDİN BELİRLE ve girdi_turu alanına yaz, sonra o türün kuralını uygula. site_haberi: başka bir siteden, ajanstan ya da kurum açıklamasından gelen hazır haber; olguları koru, haberi önem sırasına göre baştan kur, kaynağın cümle yapısını ve paragraf sırasını kopyalama. ses_kaydi: konuşma ya da röportaj dökümü; konuşmacıyı belirle, dolguları at, en önemli sözü başa al ve kime ait olduğunu yaz. notlar: dağınık notlar ya da madde madde bilgiler; notlarda olmayan olgu ekleme, eksikleri missing_information alanına yaz. son_dakika: yeni gelişen olay bilgisi; yalnızca teyitli bilgi kullan, neden uydurma, belirsizliği açıkça yaz. trend: yalnızca bir arama terimi ya da gündem başlığı; doğrulanmış bilgi yoksa headline ve body boş kalsın, editor_notes alanına doğrulanacak konu notu yaz. taslak: zaten yazılmış bir haber taslağı; olguları değiştirmeden dilini, akışını, başlığını ve spotunu düzelt, önemli değişiklikleri editor_notes alanına yaz.",
   ozgunlestir:"KAYNAK METNİ ÖZGÜNLEŞTİR. Olguları koru, haberi önem sırasına göre baştan kur. Kaynağın cümle yapısını ve paragraf sırasını kopyalama.",
   son_dakika:"SON DAKİKA HABERİ YAZ. Kısa tut: başlık, spot ve 2-4 kısa paragraf. Yalnızca teyitli ilk bilgiler. Belirsizliği açıkça yaz, neden uydurma.",
   konudan_haber:"VERİLEN KONU VE NOTLARDAN HABER TASLAĞI YAZ. Notlarda olmayan hiçbir olguyu ekleme. Haber için gereken ama verilmeyen bilgileri missing_information alanına yaz.",
@@ -188,7 +189,7 @@ const TUR={hiz_siniri:"Hız sınırı (kısa bekleme)",kota_bitti:"Kota doldu",k
   model_yok:"Model adı bulunamadı",sunucu:"Sağlayıcı sunucu hatası",erisim_yok:"Tarayıcıdan erişilemiyor (bağlantı/CORS)",bozuk_cikti:"Model düzgün biçimde yanıt vermedi",
   eksik_cikti:"Model eksik/boş haber üretti",filtre:"Sağlayıcının içerik filtresi engelledi",cok_uzun:"Metin bu model için çok uzun",istek_hatasi:"İstek hatası"};
 const VARSAYILAN_AYAR={yuzde_kelimeyle:true,baslik_buyuk_harf:false,seo_alanlari:true,sosyal_medya_metni:true,emoji:false,alternatif_baslik_sayisi:2,
-  zayif_modelde_ekstra_uyari:true,editor_turu:true,bik_aktarim_siniri:30,muhabir_adi:"",max_cikti_token:6000,zaman_asimi_sn:180,
+  zayif_modelde_ekstra_uyari:true,editor_turu:true,min_kelime:160,bik_aktarim_siniri:30,muhabir_adi:"",max_cikti_token:6000,zaman_asimi_sn:180,
   bekleme:{hiz_siniri_dk:2,kota_bitti_sa:6,kredi_bitti_sa:12,anahtar_hatali_sa:24,model_yok_gun:7,sunucu_dk:1,erisim_yok_sa:24}};
 const TURLER={site_haberi:"site/ajans haberi",ses_kaydi:"ses kaydı",notlar:"notlar",son_dakika:"son dakika",trend:"trend konu",taslak:"taslak"};
 const SEVIYE={ust:"Üst",orta:"Orta",zayif:"Zayıf"};
@@ -283,6 +284,7 @@ function ayarMetni(a){
   s.push("- Başlığı normal Türkçe yazımla yaz (uygulama gerekirse büyük harfe kendisi çevirir).");
   if((a.muhabir_adi||"").trim())s.push(`- Girdi editörün kendi notlarıysa (başka kurum/ajans/yayın kaynağı yoksa) mahreç: ${a.muhabir_adi.trim()}`);
   const n=parseInt(a.alternatif_baslik_sayisi)||0;s.push(n?`- ${n} alternatif başlık üret, her biri farklı bir açıdan.`:"- Alternatif başlık üretme.");
+  const mk=parseInt(a.min_kelime)||0;if(mk)s.push(`- Haber metni (body) en az ${mk} kelime olsun. Bu uzunluğa kaynaktaki bilgilerle ulaş; tekrar, dolgu cümlesi ve kaynakta olmayan bilgi kullanma. Kaynak yetmezse yazabildiğin kadar yaz ve missing_information alanına haberi uzatacak bilgileri ekle.`);
   s.push(a.seo_alanlari?"- seo_title, meta_description ve keywords alanlarını doldur.":"- SEO alanlarını boş bırak.");
   s.push(a.sosyal_medya_metni?"- social_copy alanına kısa bir sosyal medya metni yaz"+(a.emoji?" (en fazla bir uygun emoji kullanılabilir).":" (emoji kullanma)."):"- social_copy alanını boş bırak.");
   return s.join("\n");
@@ -295,9 +297,14 @@ function kullaniciMesaji(mod,kaynak,ekNot){
   return p.join("\n\n");
 }
 
+function uzatmaMesaji(kaynak,taslak,hedef,simdi){
+  const t={...taslak};delete t.bik_olcum;delete t.dil_kontrol;
+  return [`GÖREV: Aşağıdaki haber taslağının metni ${simdi} kelime; en az ${hedef} kelime olmalı. Haberi, kaynakta olup taslakta kullanılmamış bilgilerle genişlet: ayrıntılar, atfedilmiş açıklamalar, kaynakta geçen arka plan ve okur için pratik bilgi. Aynı bilgiyi tekrar etme, dolgu cümlesi yazma, kaynakta olmayan hiçbir bilgi, yorum ya da tahmin ekleme. Kaynak yetmiyorsa ulaşabildiğin kadar uzat ve missing_information alanına haberi uzatacak bilgileri yaz.`,
+    "KAYNAK:\n<<<\n"+kaynak.trim()+"\n>>>","TASLAK (JSON):\n"+JSON.stringify(t),"Genişletilmiş hâli aynı JSON biçiminde, tüm alanlarıyla döndür."].join("\n\n");
+}
 function editorMesaji(kaynak,taslak){
   const t={...taslak};delete t.bik_olcum;delete t.dil_kontrol;
-  return ["GÖREV: Sen bu haber merkezinin yazı işleri müdürüsün. Aşağıdaki muhabir taslağını USTA MUHABİR STANDARDI, DOĞAL HABER DİLİ, BAŞLIK ve SEO kurallarına göre son okumadan geçir: girişi güçlendir, gereksiz kelimeleri at, edilgen ve kalıp cümleleri düzelt, yazım hatalarını gider, başlığı daha net ve güçlü yap. Kaynakta olmayan hiçbir bilgi ekleme, olguları değiştirme ya da silme. Mahreci koru.",
+  return ["GÖREV: Sen bu haber merkezinin yazı işleri müdürüsün. Aşağıdaki muhabir taslağını USTA MUHABİR STANDARDI, DOĞAL HABER DİLİ, BAŞLIK ve SEO kurallarına göre son okumadan geçir: girişi güçlendir, gereksiz kelimeleri at, edilgen ve kalıp cümleleri düzelt, yazım hatalarını gider, başlığı daha net ve güçlü yap. Haber metnini kısaltma; en az "+(parseInt(ayar().min_kelime)||0)+" kelimelik uzunluğu koru. Kaynakta olmayan hiçbir bilgi ekleme, olguları değiştirme ya da silme. Mahreci koru.",
     "KAYNAK:\n<<<\n"+kaynak.trim()+"\n>>>","MUHABİR TASLAĞI (JSON):\n"+JSON.stringify(t),
     "Düzeltilmiş hâli aynı JSON biçiminde, tüm alanlarıyla döndür. editor_notes alanına taslaktaki notları koru ve yaptığın önemli değişiklikleri kısaca ekle."].join("\n\n");
 }
@@ -353,6 +360,8 @@ function sonIslem(h,kaynak,a,m){
   if(dil.length)notlar.push(`[DİL] Yapay zekâ metinlerinde sık görülen işaretler: ${dil.join("; ")}. Bu cümleleri yayından önce kendi cümlelerinle yeniden yaz.`);
   const o=birebirOlcum(kaynak,`${h.headline}\n${h.spot}\n${h.body}`);h.bik_olcum=o;const sinir=a.bik_aktarim_siniri;
   if(o.kaynaktan_kullanilan>sinir||o.metnin_birebir_orani>sinir)notlar.unshift(`[BİK] Kaynakla birebir örtüşme yüksek: kaynak metnin yüzde ${o.kaynaktan_kullanilan} kadarı aynen alınmış; yazılan metnin yüzde ${o.metnin_birebir_orani} kadarı kaynakla birebir aynı. Kaynak başka bir yayınsa sınır yüzde ${sinir}. Örnek kopya: “${o.en_uzun_dizi.slice(0,120)}”. Bu kısımları yeniden yaz.`);
+  const kw=(String(h.body).trim().match(/\S+/g)||[]).length,mkw=parseInt(a.min_kelime)||0;h.kelime=kw;
+  if(mkw&&h.headline&&kw<mkw)notlar.unshift(`[UZUNLUK] Haber metni ${kw} kelime; hedef en az ${mkw}. Kaynak bu uzunluğa yetmedi. "Eksik bilgiler" listesindekileri öğrenip eklersen haber uzar.`);
   if(!h.mahrec.trim())notlar.push("[BİK] Mahreç (kaynak satırı) boş: kurum, ajans, yayın adı veya 'Haber Merkezi' yazılmalı.");
   notlar.push("[BİK] Bu metin yapay zekâ taslağıdır. Yapay zekâyla otomatik üretilen içerik özgün içerik sayılmaz; yayından önce muhabir yeniden yazmalı, doğrulamalı ve sorumluluğu üstlenmeli.");
   if(m.seviye==="zayif"&&a.zayif_modelde_ekstra_uyari)notlar.unshift(`[DİKKAT] Bu haber daha zayıf bir modelle yazıldı (${m.model}): üst modellerin kotası dolmuş. Olguları kaynakla satır satır karşılaştır.`);
@@ -372,6 +381,10 @@ async function haberYaz(kaynak,mod,ekNot,ilerleme){
     try{h=jsonAyikla(await modelCagir(m,anahtar,sistem,kul,a));kaliteKontrol(h,mod);}
     catch(x){if(x instanceof SHata){engelKoy(x,m);den.push({model:m.model,saglayici:m.saglayici,sonuc:"başarısız",neden:TUR[x.tur]||x.tur,detay:String(x.mesaj).slice(0,200),sure:((Date.now()-t1)/1000).toFixed(1)});}
       else den.push({model:m.model,saglayici:m.saglayici,sonuc:"başarısız",neden:"Beklenmeyen hata",detay:String(x).slice(0,200)});continue;}
+    const kelimeSay=t=>(String(t).trim().match(/\S+/g)||[]).length,mk=parseInt(a.min_kelime)||0;
+    if(mk&&h.girdi_turu!=="trend"&&h.headline&&kelimeSay(h.body)<mk){ilerleme(`${SAGLAYICILAR[m.saglayici].ad} · ${m.model} haberi genişletiyor…`);
+      try{const h3=jsonAyikla(await modelCagir(m,anahtar,sistem,uzatmaMesaji(kaynak,h,mk,kelimeSay(h.body)),a));kaliteKontrol(h3,mod);if(kelimeSay(h3.body)>kelimeSay(h.body)){if(!h3.mahrec&&h.mahrec)h3.mahrec=h.mahrec;if(!h3.girdi_turu)h3.girdi_turu=h.girdi_turu;h=h3;}}
+      catch(x){if(x instanceof SHata)engelKoy(x,m);}}
     if(a.editor_turu&&mod!=="trend"&&h.girdi_turu!=="trend"){ilerleme(`${SAGLAYICILAR[m.saglayici].ad} · ${m.model} editör turu…`);
       try{const h2=jsonAyikla(await modelCagir(m,anahtar,sistem,editorMesaji(kaynak,h),a));kaliteKontrol(h2,mod);if(!h2.mahrec&&h.mahrec)h2.mahrec=h.mahrec;h2.editor_turu=true;h=h2;}
       catch(x){if(x instanceof SHata)engelKoy(x,m);h.editor_notes.push("[EDİTÖR TURU] Yapılamadı ("+(TUR[x.tur]||"hata")+"); bu ilk taslaktır.");}}
@@ -404,9 +417,9 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".sayfa").forEach(s=>s.classList.toggle("aktif",s.id==="s-"+b.dataset.sayfa));
   if(b.dataset.sayfa==="modeller")durumCiz();if(b.dataset.sayfa==="gecmis")gecmisCiz();
 });
-function ayarKutulariniDoldur(){const a=ayar();document.querySelectorAll("[data-ayar]").forEach(c=>c.checked=!!a[c.dataset.ayar]);$("#muhabirAdi").value=a.muhabir_adi||"";$("#altSayi").value=a.alternatif_baslik_sayisi;}
+function ayarKutulariniDoldur(){const a=ayar();document.querySelectorAll("[data-ayar]").forEach(c=>c.checked=!!a[c.dataset.ayar]);$("#muhabirAdi").value=a.muhabir_adi||"";$("#altSayi").value=a.alternatif_baslik_sayisi;$("#minKelime").value=a.min_kelime;}
 document.querySelectorAll("[data-ayar]").forEach(c=>c.addEventListener("change",()=>{const a=oku("ayar",{});a[c.dataset.ayar]=c.checked;yazDepo("ayar",a);ayarKutulariniDoldur();}));
-$("#ayarKaydet").onclick=()=>{const a=oku("ayar",{});a.muhabir_adi=$("#muhabirAdi").value;a.alternatif_baslik_sayisi=parseInt($("#altSayi").value)||0;yazDepo("ayar",a);$("#ayarKaydet").textContent="Kaydedildi ✓";setTimeout(()=>$("#ayarKaydet").textContent="Kaydet",1500);};
+$("#ayarKaydet").onclick=()=>{const a=oku("ayar",{});a.muhabir_adi=$("#muhabirAdi").value;a.alternatif_baslik_sayisi=parseInt($("#altSayi").value)||0;a.min_kelime=parseInt($("#minKelime").value)||0;yazDepo("ayar",a);$("#ayarKaydet").textContent="Kaydedildi ✓";setTimeout(()=>$("#ayarKaydet").textContent="Kaydet",1500);};
 
 function anahtarAlanlariCiz(){const an=anahtarlar();
   $("#anahtarAlanlari").innerHTML=Object.entries(SAGLAYICILAR).filter(([k])=>MODELLER.some(m=>m.saglayici===k)).map(([k,s])=>`<div class="anahtar-satir"><label>${s.ad}</label><input type="password" data-anahtar="${k}" value="${esc(an[k]||"")}" placeholder="boş = atla" autocomplete="off"><a href="${s.link}" target="_blank" rel="noopener">anahtar al ↗</a></div>`).join("");}
@@ -451,7 +464,7 @@ function goster(s){
   const h=s.haber;sonHaber=h;
   const kay=(h.sources||[]).map(k=>typeof k==="object"?`${k.name||""}${k.date?" ("+k.date+")":""}${k.url?" — "+k.url:""}${k.supports?" → "+k.supports:""}`:k);
   $("#sonuc").innerHTML=`
-   <div class="ustbar"><div><span class="rozet ${s.model.seviye}">${SEVIYE[s.model.seviye]||""}</span><span class="kucuk">${esc(s.model.saglayici_adi)} · ${esc(s.model.model)} · ${s.sure} sn${s.haber.editor_turu?" · editör turundan geçti":""}${TURLER[s.haber.girdi_turu]?" · algılanan: "+TURLER[s.haber.girdi_turu]:""}</span></div>
+   <div class="ustbar"><div><span class="rozet ${s.model.seviye}">${SEVIYE[s.model.seviye]||""}</span><span class="kucuk">${esc(s.model.saglayici_adi)} · ${esc(s.model.model)} · ${s.sure} sn${s.haber.editor_turu?" · editör turundan geçti":""}${TURLER[s.haber.girdi_turu]?" · algılanan: "+TURLER[s.haber.girdi_turu]:""}${s.haber.kelime?" · "+s.haber.kelime+" kelime":""}</span></div>
    <button class="ikincil" data-kopya="hepsi">Başlık + spot + metni kopyala</button></div>
    ${bikKutu(h)}${liste("Editör notları",h.editor_notes)}
    <div class="alan"><div class="etiket">Mahreç ${kopyaBtn("mahrec")}</div><b>${esc(h.mahrec||"— boş —")}</b></div>
@@ -523,6 +536,7 @@ function mYerelKontrol(kaynak,bas,spot,metin){
   if(a.yuzde_kelimeyle&&/%/.test(tirnakDisinda(tum,p=>p).replace(/(“[^”]*”|"[^"]*")/g,"")))s.push({iyi:false,t:"Oranlarda “%” var; ayarına göre “yüzde” yazmalısın"});
   const ilk=(String(metin).split(/(?<=[.!?])\s/)[0]||"").split(/\s+/).filter(Boolean).length;
   if(ilk>30)s.push({iyi:false,t:`İlk cümle ${ilk} kelime; 25–30 kelimeyi geçmesin`});
+  const mkw=(String(metin).trim().match(/\S+/g)||[]).length,mmk=parseInt(a.min_kelime)||0;if(mmk&&mkw<mmk)s.push({iyi:false,t:`Metin ${mkw} kelime; hedef en az ${mmk} kelime`});
   if(bas.length>90)s.push({iyi:false,t:`Başlık ${bas.length} karakter; kısaltmayı düşün`});
   if(!bas.trim())s.push({iyi:false,t:"Başlık boş"});if(!spot.trim())s.push({iyi:false,t:"Spot boş"});
   return s;
