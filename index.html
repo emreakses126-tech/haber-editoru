@@ -77,7 +77,7 @@ a{color:var(--mavi)}
 </script></head><body>
 <header>
   <h1>Haber <span>Editörü</span></h1>
-  <nav><button data-sayfa="yaz" class="aktif">Haber yaz</button><button data-sayfa="muhabir">Muhabir modu</button><button data-sayfa="modeller">Yapay zekâ sırası</button><button data-sayfa="gecmis">Geçmiş</button><button data-sayfa="ayar">Anahtarlar ve ayarlar</button></nav>
+  <nav><button data-sayfa="yaz" class="aktif">Haber yaz</button><button data-sayfa="modeller">Yapay zekâ sırası</button><button data-sayfa="gecmis">Geçmiş</button><button data-sayfa="ayar">Anahtarlar ve ayarlar</button></nav>
   <div class="sag"><div id="aktifModel"></div><button id="temaBtn" aria-label="Temayı değiştir"></button></div>
 </header>
 <div id="uyariBant"></div>
@@ -96,35 +96,27 @@ a{color:var(--mavi)}
     <label><input type="checkbox" data-ayar="sosyal_medya_metni"> Sosyal medya metni</label>
   </div>
   <button class="ana" id="yazBtn">Haberi yaz</button>
+  <button class="ikincil" id="mHazirlaBtn" style="width:100%;margin-top:8px;padding:10px">Haber yazmadan hazırlık notu çıkar</button>
   <p class="kucuk" style="margin:8px 0 0">Ctrl/⌘ + Enter ile de gönderebilirsin. · <a href="#" id="ornekBtn" style="color:inherit">Örnek çıktıyı gör</a></p>
+  <div id="mHazirlik" style="margin-top:14px"></div>
 </section>
 <section class="kart">
   <div id="bos">Haber burada görünecek.</div>
   <div id="yukleniyor">Yazılıyor… <div id="ilerleme" class="kucuk"></div></div>
   <div id="sonuc" style="display:none"></div>
 </section>
-</main></div>
-
-<!-- MUHABİR MODU -->
-<div class="sayfa" id="s-muhabir"><main>
-<section class="kart">
-  <h2>1. Hazırlık</h2>
-  <p class="kucuk" style="margin:0 0 10px">Kaynağı yapıştır. Yapay zekâ haber yazmaz; haberi senin yazman için olguları, isimleri, sayıları, alıntıları, eksikleri ve önerilen açıyı çıkarır.</p>
-  <textarea id="mKaynak" placeholder="Kaynak haber, açıklama, ses kaydı dökümü ya da notlar…" style="min-height:200px"></textarea>
-  <button class="ana" id="mHazirlaBtn" style="margin-top:12px">Hazırlık notu çıkar</button>
-  <div id="mHazirlik" style="margin-top:16px"></div>
-</section>
-<section class="kart">
-  <h2>2. Senin haberin</h2>
-  <p class="kucuk" style="margin:0 0 10px">Haberi kendi cümlelerinle yaz. Kontrol metnine dokunmaz, sadece sorunları gösterir. Taslağın bu tarayıcıda otomatik saklanır.</p>
+</main>
+<div class="genis" style="max-width:1440px;margin-top:0"><section class="kart">
+  <h2>Düzenle ve kontrol et</h2>
+  <p class="kucuk" style="margin:0 0 10px">Yapay zekânın yazdığı haber buraya otomatik aktarılır; istersen haberi doğrudan burada kendin de yazabilirsin. Metni kendi cümlelerinle düzenle, sonra kontrol ettir. Kontrol metnine dokunmaz, sadece sorunları gösterir. Bu alan tarayıcıda otomatik saklanır.</p>
   <input type="text" id="mBaslik" placeholder="Başlık">
   <input type="text" id="mSpot" placeholder="Spot" style="margin-top:8px">
   <textarea id="mMetin" placeholder="Haber metni (paragraflar arasında boş satır bırak)" style="min-height:260px;margin-top:8px"></textarea>
   <div class="kucuk" id="mSayac" style="margin-top:6px"></div>
-  <button class="ana" id="mKontrolBtn" style="margin-top:12px">Taslağımı kontrol et</button>
+  <button class="ana" id="mKontrolBtn" style="margin-top:12px">Kontrol et</button>
   <div id="mKontrol" style="margin-top:16px"></div>
-</section>
-</main></div>
+</section></div>
+</div>
 
 <!-- MODELLER -->
 <div class="sayfa" id="s-modeller"><div class="genis"><section class="kart">
@@ -462,6 +454,7 @@ function goster(s){
   $("#bos").style.display="none";$("#yukleniyor").style.display="none";$("#sonuc").style.display="block";
   if(!s.basarili){$("#sonuc").innerHTML=`<div class="notlar kirmizi" style="padding-left:14px"><b>${esc(s.hata)}</b></div>`+(s.denemeler||[]).map(d=>`<div class="kucuk">• ${esc(d.saglayici)}/${esc(d.model)} — ${esc(d.neden)} ${esc(d.detay||"")}</div>`).join("");return;}
   const h=s.haber;sonHaber=h;
+  if($("#mMetin")){$("#mBaslik").value=h.headline||"";$("#mSpot").value=h.spot||"";$("#mMetin").value=h.body||"";$("#mKontrol").innerHTML="";mSayac();}
   const kay=(h.sources||[]).map(k=>typeof k==="object"?`${k.name||""}${k.date?" ("+k.date+")":""}${k.url?" — "+k.url:""}${k.supports?" → "+k.supports:""}`:k);
   $("#sonuc").innerHTML=`
    <div class="ustbar"><div><span class="rozet ${s.model.seviye}">${SEVIYE[s.model.seviye]||""}</span><span class="kucuk">${esc(s.model.saglayici_adi)} · ${esc(s.model.model)} · ${s.sure} sn${s.haber.editor_turu?" · editör turundan geçti":""}${TURLER[s.haber.girdi_turu]?" · algılanan: "+TURLER[s.haber.girdi_turu]:""}${s.haber.kelime?" · "+s.haber.kelime+" kelime":""}</span></div>
@@ -542,15 +535,15 @@ function mYerelKontrol(kaynak,bas,spot,metin){
   return s;
 }
 function mSayac(){const m=$("#mMetin").value,k=m.trim()?m.trim().split(/\s+/).length:0;$("#mSayac").textContent=`Başlık ${$("#mBaslik").value.length} karakter · Spot ${$("#mSpot").value.length} karakter · Metin ${k} kelime`;
-  yazDepo("muhabir_taslak",{k:$("#mKaynak").value,b:$("#mBaslik").value,s:$("#mSpot").value,m});}
-["#mKaynak","#mBaslik","#mSpot","#mMetin"].forEach(id=>$(id).addEventListener("input",mSayac));
-{const t=oku("muhabir_taslak",null);if(t){$("#mKaynak").value=t.k||"";$("#mBaslik").value=t.b||"";$("#mSpot").value=t.s||"";$("#mMetin").value=t.m||"";}mSayac();}
-$("#mHazirlaBtn").onclick=async()=>{const k=$("#mKaynak").value.trim();if(!k){$("#mKaynak").focus();return;}
+  yazDepo("muhabir_taslak",{b:$("#mBaslik").value,s:$("#mSpot").value,m});}
+["#mBaslik","#mSpot","#mMetin"].forEach(id=>$(id).addEventListener("input",mSayac));
+{const t=oku("muhabir_taslak",null);if(t){$("#mBaslik").value=t.b||"";$("#mSpot").value=t.s||"";$("#mMetin").value=t.m||"";}mSayac();}
+$("#mHazirlaBtn").onclick=async()=>{const k=$("#kaynak").value.trim();if(!k){$("#kaynak").focus();return;}
   const b=$("#mHazirlaBtn");b.disabled=true;$("#mHazirlik").innerHTML='<div class="kucuk">Hazırlanıyor…</div>';
   try{const r=await yzSirayla(HAZIRLIK_SISTEM(),"KAYNAK:\n<<<\n"+k+"\n>>>\n\nYalnızca tanımlanan JSON'u döndür.",t=>$("#mHazirlik").innerHTML=`<div class="kucuk">${esc(t)}</div>`,v=>v&&(v.olgular||v.ozu));mHazirlikCiz(r.veri,r.m);}
   catch(e){$("#mHazirlik").innerHTML=`<div class="notlar kirmizi" style="padding-left:14px">${esc(e.message)}</div>`+((e.den||[]).map(d=>`<div class="kucuk">• ${esc(d.saglayici)}/${esc(d.model)} — ${esc(d.neden)}</div>`).join(""));}
   b.disabled=false;ustBilgi();};
-$("#mKontrolBtn").onclick=async()=>{const k=$("#mKaynak").value.trim(),bas=$("#mBaslik").value.trim(),sp=$("#mSpot").value.trim(),mt=$("#mMetin").value.trim();
+$("#mKontrolBtn").onclick=async()=>{const k=$("#kaynak").value.trim(),bas=$("#mBaslik").value.trim(),sp=$("#mSpot").value.trim(),mt=$("#mMetin").value.trim();
   if(!mt){$("#mMetin").focus();return;}
   const yer=mYerelKontrol(k,bas,sp,mt);
   const yerHtml=`<div class="alan"><div class="etiket">Otomatik kontroller</div>${yer.map(x=>`<div class="notlar ${x.iyi?"yesil":"kirmizi"}" style="padding-left:14px">${esc(x.t)}</div>`).join("")}</div>`;
