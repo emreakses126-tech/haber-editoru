@@ -69,20 +69,6 @@ details{font-size:13px;color:var(--soluk);margin-top:10px}summary{cursor:pointer
 a{color:var(--mavi)}
 #uyariBant{display:none;background:var(--kir-bg);color:var(--vurgu);padding:10px 24px;font-size:13.5px;text-align:center;border-bottom:1px solid var(--kir-c)}
 .gecmis-satir{padding:12px 10px;border-bottom:1px solid var(--cizgi);cursor:pointer;border-radius:10px}.gecmis-satir:hover{background:var(--hover)}
-.rehber-arka{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
-.rehber-arka.acik{display:flex;animation:gir .2s ease}
-.rehber{background:var(--kart);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:100%;max-width:620px;max-height:calc(100vh - 32px);overflow:auto;padding:26px 28px}
-.rehber h3{font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;letter-spacing:-.02em;margin:6px 0 8px}
-.rehber .adim-no{font-size:12px;font-weight:600;color:var(--mavi)}
-.rehber ol{padding-left:20px;margin:10px 0}.rehber ol li{margin:6px 0}
-.rehber .noktalar{display:flex;gap:6px;justify-content:center;margin:18px 0 4px}.rehber .noktalar span{width:7px;height:7px;border-radius:50%;background:var(--gri)}.rehber .noktalar span.on{background:var(--mavi)}
-.rehber .alt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
-.rehber .ana{width:auto;padding:11px 22px}
-.r-satir{border:1px solid var(--cizgi);border-radius:14px;padding:12px 14px;margin:10px 0}
-.r-satir .ust{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:600}
-.r-satir .ust a{font-weight:500;font-size:13px;text-decoration:none}
-.r-sonuc{font-size:13px;margin-top:6px}.r-sonuc.iyi{color:var(--yesil)}.r-sonuc.kotu{color:var(--vurgu)}
-.bos-adimlar{max-width:360px;margin:14px auto 0;text-align:left;color:var(--soluk);font-size:14px}.bos-adimlar li{margin:6px 0}
 </style>
 <script>
 /* tema: kayıtlı tercih > görüntüleyicinin teması > sistem ayarı */
@@ -92,7 +78,7 @@ a{color:var(--mavi)}
 <header>
   <h1>Haber <span>Editörü</span></h1>
   <nav><button data-sayfa="yaz" class="aktif">Haber yaz</button><button data-sayfa="modeller">Yapay zekâ sırası</button><button data-sayfa="gecmis">Geçmiş</button><button data-sayfa="ayar">Anahtarlar ve ayarlar</button></nav>
-  <div class="sag"><div id="aktifModel"></div><button id="yardimBtn" class="ikincil" style="color:var(--yazi)">Rehber</button><button id="temaBtn" aria-label="Temayı değiştir"></button></div>
+  <div class="sag"><div id="aktifModel"></div><button id="temaBtn" aria-label="Temayı değiştir"></button></div>
 </header>
 <div id="uyariBant"></div>
 
@@ -115,7 +101,7 @@ a{color:var(--mavi)}
   <div id="mHazirlik" style="margin-top:14px"></div>
 </section>
 <section class="kart">
-  <div id="bos"><b style="color:var(--yazi)">Haber burada görünecek</b><ol class="bos-adimlar"><li>Soldaki kutuya kaynağı yapıştır.</li><li><b>Haberi yaz</b>'a bas.</li><li>Alttaki bölümde düzenle ve <b>Kontrol et</b>.</li></ol><p class="kucuk" style="margin-top:12px">İlk kez mi kullanıyorsun? Üstteki <b>Rehber</b> düğmesine bas.</p></div>
+  <div id="bos">Haber burada görünecek.</div>
   <div id="yukleniyor">Yazılıyor… <div id="ilerleme" class="kucuk"></div></div>
   <div id="sonuc" style="display:none"></div>
 </section>
@@ -151,7 +137,7 @@ a{color:var(--mavi)}
 <div class="sayfa" id="s-ayar"><div class="genis">
 <section class="kart">
   <h2>API anahtarları</h2>
-  <p class="kucuk">Anahtarlar <b>yalnızca bu tarayıcıda</b> saklanır; GitHub'a ya da başka bir yere gönderilmez. Başka bilgisayarda kullanacaksan orada da girmen gerekir. Boş bıraktığın sağlayıcı atlanır. Claude ve ChatGPT'nin kendi API'leri ücretlidir: anahtarını girersen en önce onlar kullanılır, girmezsen atlanır. OpenAI'ın ücretsiz açık modeli (gpt-oss) Groq ve OpenRouter anahtarıyla ücretsiz çalışır. Claude'un ücretsiz API'si yoktur; ancak Claude Max ya da Team aboneliğin varsa aylık API kredisi aynı Claude anahtarıyla kullanılır.</p>
+  <p class="kucuk">Anahtarlar <b>yalnızca bu tarayıcıda</b> saklanır; GitHub'a ya da başka bir yere gönderilmez. Başka bilgisayarda kullanacaksan orada da girmen gerekir. Boş bıraktığın sağlayıcı atlanır. Claude ve ChatGPT ücretlidir: anahtarını girersen en önce onlar kullanılır, girmezsen atlanır ve ücretsiz modellerle devam edilir.</p>
   <div id="anahtarAlanlari"></div>
   <button class="ikincil" id="anahtarKaydet">Kaydet</button> <span id="kaydedildi" class="kucuk"></span>
 </section>
@@ -168,8 +154,6 @@ a{color:var(--mavi)}
   <button class="ikincil" id="ayarKaydet">Kaydet</button>
 </section>
 </div></div>
-
-<div class="rehber-arka" id="rehber" role="dialog" aria-modal="true" aria-labelledby="rehberBaslik"><div class="rehber" id="rehberIc"></div></div>
 
 <script>
 /* ======================= sabitler ======================= */
@@ -232,9 +216,9 @@ function engelSil(anahtarlarListe){const d=durum();if(!anahtarlarListe)d.engelle
 /* ======================= hata sınıflandırma ======================= */
 class SHata extends Error{constructor(tur,mesaj,ms=0,kapsam="model"){super(mesaj);Object.assign(this,{tur,mesaj,ms,kapsam})}}
 function siniflandir(kod,basliklar,metin,saglayici){
-  const b=ayar().bekleme,k=String(metin).toLowerCase(),kisa=String(metin).replace(/\s+/g," ").slice(0,300);
+  const b=ayar().bekleme,k=String(metin).toLocaleLowerCase("tr"),kisa=String(metin).replace(/\s+/g," ").slice(0,300);
   const DK=60e3,SA=3600e3,GUN=86400e3;
-  if(kod===401||kod===403||/api_key_invalid|api key not valid|invalid api key|incorrect api key|invalid x-api-key/.test(k))return new SHata("anahtar_hatali",kisa,b.anahtar_hatali_sa*SA,"saglayici");
+  if(kod===401||kod===403||/api_key_invalid|invalid api key|incorrect api key|invalid x-api-key/.test(k))return new SHata("anahtar_hatali",kisa,b.anahtar_hatali_sa*SA,"saglayici");
   if(kod===429&&saglayici==="google"){if(/perminute|per minute/.test(k))return new SHata("hiz_siniri",kisa,b.hiz_siniri_dk*DK);return new SHata("kota_bitti",kisa,b.kota_bitti_sa*SA);}
   if(kod===402||/credit balance|insufficient_quota|insufficient balance|billing|exceeded your current quota/.test(k))return new SHata("kredi_bitti",kisa,b.kredi_bitti_sa*SA,"saglayici");
   if(kod===404||(/model/.test(k)&&/not found|does not exist|invalid model|model_not_found|unknown model|not exist/.test(k)))return new SHata("model_yok",kisa,b.model_yok_gun*GUN);
@@ -468,7 +452,7 @@ function bikKutu(h){const o=h.bik_olcum||{},k=o.kaynaktan_kullanilan||0,m=o.metn
   return`<div class="notlar ${as?"kirmizi":"yesil"}" style="padding-left:14px"><b>BİK 24. madde ölçümü:</b> kaynak metnin yüzde ${k} kadarı aynen alınmış · yazılan metnin yüzde ${m} kadarı birebir aynı ${as?"— <b>sınır aşıldı, yeniden yaz</b>":"— sınırın altında"}</div><div class="notlar ${d.sayi?"":"yesil"}" style="padding-left:14px"><b>Dil kontrolü:</b> ${d.sayi?d.sayi+" yapay zekâ kalıbı bulundu, editör notlarına bak":"yapay zekâ kalıbı bulunmadı"}</div>`;}
 function goster(s){
   $("#bos").style.display="none";$("#yukleniyor").style.display="none";$("#sonuc").style.display="block";
-  if(!s.basarili){$("#sonuc").innerHTML=`<div class="notlar kirmizi" style="padding-left:14px"><b>${esc(s.hata)}</b>${/anahtar|modeller denendi/i.test(s.hata)?'<div style="margin-top:8px"><button class="ikincil" onclick="rehberAc(1)">Anahtar eklemek için rehberi aç</button></div>':""}</div>`+(s.denemeler||[]).map(d=>`<div class="kucuk">• ${esc(d.saglayici)}/${esc(d.model)} — ${esc(d.neden)} ${esc(d.detay||"")}</div>`).join("");return;}
+  if(!s.basarili){$("#sonuc").innerHTML=`<div class="notlar kirmizi" style="padding-left:14px"><b>${esc(s.hata)}</b></div>`+(s.denemeler||[]).map(d=>`<div class="kucuk">• ${esc(d.saglayici)}/${esc(d.model)} — ${esc(d.neden)} ${esc(d.detay||"")}</div>`).join("");return;}
   const h=s.haber;sonHaber=h;
   if($("#mMetin")){$("#mBaslik").value=h.headline||"";$("#mSpot").value=h.spot||"";$("#mMetin").value=h.body||"";$("#mKontrol").innerHTML="";mSayac();}
   const kay=(h.sources||[]).map(k=>typeof k==="object"?`${k.name||""}${k.date?" ("+k.date+")":""}${k.url?" — "+k.url:""}${k.supports?" → "+k.supports:""}`:k);
@@ -571,69 +555,6 @@ $("#mKontrolBtn").onclick=async()=>{const k=$("#kaynak").value.trim(),bas=$("#mB
       ${mListe("Taslakta eksik kalanlar",v.eksik_kalan)}${mListe("İyi olanlar",v.iyi_olanlar,"yesil")}`;}
   catch(e){$("#mKontrol").innerHTML=yerHtml+`<div class="notlar kirmizi" style="padding-left:14px">Yazı işleri kontrolü yapılamadı: ${esc(e.message)}</div>`;}
   b.disabled=false;ustBilgi();};
-/* ======================= rehber ======================= */
-let rAdim=0;
-const R_ADIMLAR=5;
-function rSatir(k,not){const s=SAGLAYICILAR[k],an=anahtarlar();
-  return `<div class="r-satir"><div class="ust"><span>${esc(s.ad)}${s.ucretli?' <span class="rozet orta">ücretli</span>':' <span class="rozet ust">ücretsiz</span>'}</span><a href="${s.link}" target="_blank" rel="noopener">Anahtar al ↗</a></div>
-  ${not?`<div class="kucuk" style="margin-bottom:8px">${not}</div>`:""}
-  <input type="password" id="r_${k}" value="${esc(an[k]||"")}" placeholder="Anahtarı buraya yapıştır" autocomplete="off">
-  <div class="r-sonuc" id="rs_${k}"></div></div>`;}
-function rIcerik(){
-  if(rAdim===0)return`<div class="adim-no">Hoş geldin</div><h3>Haber Editörü'ne başlayalım</h3>
-    <p>Bu uygulama yapıştırdığın kaynağı (site haberi, ajans metni, ses kaydı dökümü, notlar) persona kurallarına göre habere çevirir; sonra haberi kendi cümlelerinle düzenleyip kontrol ettirirsin.</p>
-    <p>Başlamak için <b>tek bir ücretsiz anahtar</b> yeterli. Kurulum yaklaşık 2 dakika sürer ve hiçbir şey ödemen gerekmez.</p>
-    <p class="kucuk">Anahtarların yalnızca bu tarayıcıda saklanır, hiçbir yere gönderilmez.</p>`;
-  if(rAdim===1)return`<div class="adim-no">Adım 1 / 3 · Önerilen</div><h3>Ücretsiz Gemini anahtarını al</h3>
-    <ol><li>Aşağıdaki <b>Anahtar al</b> bağlantısını aç ve Google hesabınla giriş yap.</li>
-    <li><b>Create API key</b> (API anahtarı oluştur) düğmesine bas.</li>
-    <li>Çıkan anahtarı kopyala, aşağıdaki kutuya yapıştır ve <b>Kaydet ve test et</b>'e bas.</li></ol>
-    ${rSatir("google","Kredi kartı istemez. Listedeki modellerin çoğu Gemini.")}`;
-  if(rAdim===2)return`<div class="adim-no">Adım 2 / 3 · İsteğe bağlı</div><h3>Yedek ücretsiz anahtarlar</h3>
-    <p>Ücretsiz modellerin günlük kotası var. Biri dolunca uygulama kendiliğinden sıradakine geçer; ne kadar çok anahtar girersen o kadar kesintisiz çalışır. İstersen şimdilik atlayabilirsin.</p>
-    ${rSatir("groq","OpenAI'ın ücretsiz açık modeli (gpt-oss) burada çalışır. Kart istemez.")}
-    ${rSatir("openrouter","Birçok ücretsiz modele tek anahtarla erişim; OpenAI gpt-oss da dahil.")}
-    ${rSatir("mistral","Kart istemez, telefon doğrulaması ister.")}`;
-  if(rAdim===3)return`<div class="adim-no">Adım 3 / 3 · İsteğe bağlı</div><h3>Ücretli modeller</h3>
-    <p>Claude ve ChatGPT en güçlü modellerdir ama API'leri <b>ücretlidir</b>. Anahtar girersen en önce onlar kullanılır; boş bırakırsan uygulama ücretsiz modellerle çalışır. Kullanacaksan sağlayıcının panelinden aylık harcama sınırı koymanı öneririz.</p>
-    ${rSatir("anthropic","Claude Max veya Team aboneliğin varsa aylık API kredisi bu anahtarla kullanılır.")}
-    ${rSatir("openai","")}`;
-  return`<div class="adim-no">Hazırsın</div><h3>Haber nasıl yazılır?</h3>
-    <ol><li><b>Kaynağı yapıştır:</b> Site haberi, ajans metni, ses kaydı dökümü ya da notların. Türünü uygulama kendisi anlar.</li>
-    <li><b>Haberi yaz</b>'a bas. Haber persona kurallarıyla, en az 160 kelime olarak yazılır ve editör turundan geçer.</li>
-    <li>Haber sayfanın altındaki <b>Düzenle ve kontrol et</b> bölümüne aktarılır. Metni kendi cümlelerinle düzenle.</li>
-    <li><b>Kontrol et</b>'e bas: BİK oranı, kaynakta olmayan sayılar, kalıp ifadeler ve yazım sorunları gösterilir.</li>
-    <li>Başlık, spot ve metni kopyala, sitende yayımla.</li></ol>
-    <p class="kucuk">Haber yazdırmak istemezsen <b>Haber yazmadan hazırlık notu çıkar</b> ile sadece olguları ve eksikleri çıkarıp haberi kendin yazabilirsin. Bu rehberi üstteki <b>Rehber</b> düğmesiyle istediğin zaman yeniden açabilirsin.</p>`;
-}
-function rCiz(){
-  const anahtarli=[1,2,3].includes(rAdim);
-  const ileri=rAdim===0?"Başla":rAdim===R_ADIMLAR-1?"Haber yazmaya başla":(rAdim===1&&!anahtarlar().google?"Şimdilik geç":"Devam");
-  $("#rehberIc").innerHTML=rIcerik()+`<div class="noktalar">${Array.from({length:R_ADIMLAR},(_,i)=>`<span class="${i===rAdim?"on":""}"></span>`).join("")}</div>
-   <div class="alt"><div>${rAdim>0?'<button class="ikincil" id="rGeri">Geri</button>':'<button class="ikincil" id="rKapat">Kapat</button>'}</div>
-   <div style="display:flex;gap:8px">${anahtarli?'<button class="ikincil" id="rTest">Kaydet ve test et</button>':""}<button class="ana" id="rIleri">${ileri}</button></div></div>`;
-  $("#rehberIc").scrollTop=0;
-  $("#rIleri").onclick=()=>{if(anahtarli)rKaydet();if(rAdim===R_ADIMLAR-1){rehberKapat();$("#kaynak").focus();return;}rAdim++;rCiz();};
-  if($("#rGeri"))$("#rGeri").onclick=()=>{if(anahtarli)rKaydet();rAdim--;rCiz();};
-  if($("#rKapat"))$("#rKapat").onclick=rehberKapat;
-  if($("#rTest"))$("#rTest").onclick=rTestEt;
-}
-function rKaydet(){const an=anahtarlar();document.querySelectorAll('#rehberIc input[id^="r_"]').forEach(i=>{const k=i.id.slice(2),v=i.value.trim();if(v)an[k]=v;else delete an[k];});
-  yazDepo("anahtarlar",an);engelSil(Object.keys(SAGLAYICILAR).map(k=>"saglayici:"+k));anahtarAlanlariCiz();ustBilgi();if(Object.values(an).some(Boolean))bant("");return an;}
-async function rTestEt(){const an=rKaydet(),b=$("#rTest");b.disabled=true;
-  for(const i of document.querySelectorAll('#rehberIc input[id^="r_"]')){const k=i.id.slice(2),out=$("#rs_"+k);
-    if(!an[k]){out.className="r-sonuc";out.textContent="";continue;}
-    const m=MODELLER.find(x=>x.saglayici===k&&x.aktif!==false);if(!m){out.className="r-sonuc";out.textContent="Bu sağlayıcı için listede model yok.";continue;}
-    out.className="r-sonuc";out.textContent="Test ediliyor…";
-    try{await modelCagir(m,an[k],"Yalnızca JSON döndür.",'Şunu döndür: {"durum":"tamam"}',{...ayar(),max_cikti_token:300});out.className="r-sonuc iyi";out.textContent="✓ Anahtar çalışıyor.";}
-    catch(x){out.className="r-sonuc kotu";const t=x&&x.tur;
-      out.textContent=t==="anahtar_hatali"?"✗ Anahtar hatalı. Tamamını doğru kopyaladığından emin ol.":t==="kredi_bitti"?"✗ Bu hesapta kredi/bakiye yok.":t==="erisim_yok"?"✗ Tarayıcı bu sağlayıcıya bağlanamadı.":t==="hiz_siniri"||t==="kota_bitti"?"Anahtar doğru, ama şu an kota dolu; uygulama sıradakine geçer.":t==="model_yok"?"Anahtar doğru görünüyor; ilk model bulunamadı, uygulama diğer modelleri dener.":"✗ "+(TUR[t]||"Hata")+": "+String(x.mesaj||x).slice(0,120);}}
-  b.disabled=false;ustBilgi();if(rAdim===1&&anahtarlar().google)$("#rIleri").textContent="Devam";}
-function rehberAc(adim){rAdim=adim||0;rCiz();$("#rehber").classList.add("acik");}
-function rehberKapat(){$("#rehber").classList.remove("acik");try{localStorage.setItem("he_rehber_goruldu","1")}catch(e){}}
-$("#rehber").addEventListener("click",e=>{if(e.target.id==="rehber")rehberKapat();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#rehber").classList.contains("acik"))rehberKapat();});
-$("#yardimBtn").onclick=()=>rehberAc(0);
 $("#yazBtn").onclick=yaz;
 const AY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 const GUNES='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -645,6 +566,6 @@ $("#ornekBtn").onclick=e=>{e.preventDefault();$("#kaynak").value=ORNEK_KAYNAK;go
 
 (async()=>{await dosyalariYukle();ayarKutulariniDoldur();anahtarAlanlariCiz();ustBilgi();
   if(!/github\.io$|localhost|127\.0\.0\.1/.test(location.hostname)){bant("ÖNİZLEME: Bu kopya yapay zekâlara bağlanamaz. Görünümü incelemek için 'Örnek çıktıyı gör'e tıkla. Gerçek kullanım GitHub Pages linkinde.");return;}
-  if(!Object.values(anahtarlar()).some(Boolean)&&MODELLER.length){bant("Başlamak için bir API anahtarı gerekiyor. Rehber seni adım adım yönlendirecek.");rehberAc(0);}
+  if(!Object.values(anahtarlar()).some(Boolean)&&MODELLER.length)bant("Başlamak için 'Anahtarlar ve ayarlar' sekmesinden en az bir API anahtarı gir.");
   setInterval(ustBilgi,30000);})();
 </script></body></html>
