@@ -1,6 +1,30 @@
 {
-  "_aciklama": "SADECE ÜCRETSİZ MODELLER. Sıra = öncelik: en üstteki en zeki ücretsiz model önce denenir; günlük ücretsiz kotası dolunca alttakine geçilir. Gemini kotaları her gün Türkiye saatiyle 11:00'de sıfırlanır. Sırayı değiştirmek için satırların yerini değiştir, kapatmak için aktif:false yap.",
+  "_aciklama": "Sıra = öncelik. Ücretli modeller (Claude, ChatGPT) yalnızca anahtarları girilmişse kullanılır; girilmemişse otomatik atlanır. Sonra ücretsiz modeller gelir: en üstteki en zeki ücretsiz model önce denenir, günlük ücretsiz kotası dolunca alttakine geçilir. Gemini kotaları her gün Türkiye saatiyle 11:00'de sıfırlanır. Sırayı değiştirmek için satırların yerini değiştir, kapatmak için aktif:false yap.",
   "modeller": [
+    {
+      "saglayici": "anthropic",
+      "model": "claude-opus-5-5",
+      "seviye": "ust",
+      "aktif": true
+    },
+    {
+      "saglayici": "openai",
+      "model": "gpt-6.2-astra",
+      "seviye": "ust",
+      "aktif": true
+    },
+    {
+      "saglayici": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "seviye": "ust",
+      "aktif": true
+    },
+    {
+      "saglayici": "openai",
+      "model": "gpt-6.2-sol",
+      "seviye": "ust",
+      "aktif": true
+    },
     {
       "saglayici": "google",
       "model": "gemini-3.8-flash",
