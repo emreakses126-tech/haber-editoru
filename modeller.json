@@ -1,5 +1,5 @@
 {
-  "_aciklama": "Sıra = öncelik. Ücretli modeller (Claude, ChatGPT) yalnızca anahtarları girilmişse kullanılır; girilmemişse otomatik atlanır. Sonra ücretsiz modeller gelir: en üstteki en zeki ücretsiz model önce denenir, günlük ücretsiz kotası dolunca alttakine geçilir. Gemini kotaları her gün Türkiye saatiyle 11:00'de sıfırlanır. Sırayı değiştirmek için satırların yerini değiştir, kapatmak için aktif:false yap.",
+  "_aciklama": "Sıra = öncelik. Ücretli modeller (Claude, ChatGPT) yalnızca anahtarları girilmişse kullanılır; girilmemişse otomatik atlanır. Sonra ücretsiz modeller gelir. OpenAI'ın ücretsiz açık modeli gpt-oss, Groq ve OpenRouter anahtarlarıyla ücretsiz çalışır. Claude'un ücretsiz API'si yoktur. Gemini kotaları her gün Türkiye saatiyle 11:00'de sıfırlanır. Sırayı değiştirmek için satırların yerini değiştir, kapatmak için aktif:false yap.",
   "modeller": [
     {
       "saglayici": "anthropic",
@@ -50,6 +50,12 @@
       "aktif": true
     },
     {
+      "saglayici": "openrouter",
+      "model": "openai/gpt-oss-120b:free",
+      "seviye": "orta",
+      "aktif": true
+    },
+    {
       "saglayici": "google",
       "model": "gemini-3.6-flash",
       "seviye": "orta",
@@ -76,6 +82,12 @@
     {
       "saglayici": "google",
       "model": "gemini-3.1-flash-lite",
+      "seviye": "zayif",
+      "aktif": true
+    },
+    {
+      "saglayici": "openrouter",
+      "model": "openai/gpt-oss-20b:free",
       "seviye": "zayif",
       "aktif": true
     },
