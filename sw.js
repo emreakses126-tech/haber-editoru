@@ -1,7 +1,7 @@
 // Haber Editörü servis çalışanı: önce ağ, ağ yoksa son kayıtlı kopya.
 // Yalnızca bu sitenin dosyalarını saklar; yapay zekâ API isteklerine dokunmaz.
 const ONBELLEK = "haber-editoru-v1";
-const DOSYALAR = ["./", "./index.html", "./persona.md", "./modeller.json", "./manifest.webmanifest"];
+const DOSYALAR = ["./", "./index.html", "./persona.md", "./modeller.json", "./manifest.webmanifest", "./ikon-192.png", "./ikon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(ONBELLEK).then(c => c.addAll(DOSYALAR)).catch(() => {}));
